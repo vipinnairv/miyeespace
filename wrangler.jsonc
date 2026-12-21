@@ -8,7 +8,9 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Keep variables set in the Cloudflare dashboard when a build deploys.
+  "keep_vars": true
   // No R2 cache or image binding: every page is rendered per user and nothing is cached.
-  // NEXT_PUBLIC_* variables are read at build time; SUPABASE_SERVICE_ROLE_KEY is a runtime secret.
+  // NEXT_PUBLIC_* variables are read at build time from .env.production; SUPABASE_SERVICE_ROLE_KEY is a runtime secret.
 }
