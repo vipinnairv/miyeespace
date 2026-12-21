@@ -4,16 +4,13 @@ Everything below happens in the browser. Nothing to install.
 
 ## 1. Database on Supabase
 
-1. Create a free account at supabase.com and a **New project** (region: Mumbai is closest to Ahmedabad).
+1. Create a free account at supabase.com and a **New project** (region: South Asia, Mumbai).
    Save the database password somewhere safe.
-2. Open **SQL Editor** in the project. Run these files from the repo **one at a time, in this order**
-   (open each on GitHub, copy all of it, paste, click **Run**):
-   1. `supabase/migrations/20261221000000_init_schema.sql`
-   2. `supabase/migrations/20261222000000_booking_time_columns.sql`
-   3. `supabase/migrations/20261223000000_team_and_billing.sql`
-   4. `supabase/seed.sql` (the 5 starter spaces)
-
-   Each should finish with "Success. No rows returned".
+2. Open **SQL Editor** in the project, click **+ New query**, paste all of `supabase/setup.sql`
+   (on GitHub: open the file, click **Copy raw file**) and click **Run**. It should end with
+   "Success. No rows returned". That one file holds the 3 migrations and the 5 starter spaces, in order.
+   It deletes and rebuilds the MiyeeSpace tables, so use it only on a new project.
+   After changing a migration or the seed, rebuild it with `scripts/build-setup-sql.sh`.
 3. Open **Project Settings → API keys** (older projects: **Settings → API**) and note three values:
    - Project URL (`https://<ref>.supabase.co`)
    - publishable key (older projects: `anon` key)
