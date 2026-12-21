@@ -5,7 +5,7 @@ export function Brand({ className }: { className?: string }) {
   return (
     <div className={cn("flex items-center gap-2.5", className)}>
       <div className="grid size-8 place-items-center rounded-md bg-primary text-sm font-bold text-white">
-        IV
+        MS
       </div>
       <div className="leading-tight">
         <div className="text-sm font-bold text-foreground">MiyeeSpace</div>
