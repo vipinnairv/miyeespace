@@ -1,5 +1,5 @@
 -- =============================================================================
--- IIMA Ventures (CIIE Initiatives) · Incubation & Workspace Booking
+-- MiyeeSpace · Incubation & Workspace Booking
 -- Migration 0001 · Core schema, conflict prevention, credit engine, RLS
 -- Target: Supabase (PostgreSQL 15+)
 -- =============================================================================
@@ -46,7 +46,7 @@ returns date language sql immutable as $$
   select date_trunc('month', ts at time zone 'Asia/Kolkata')::date
 $$;
 
--- Default monthly free credits per tier. PLACEHOLDER VALUES: confirm with IIMA Ventures.
+-- Default monthly free credits per tier. PLACEHOLDER VALUES: confirm with MiyeeSpace.
 create or replace function public.tier_default_credits(t public.incubation_tier)
 returns numeric language sql immutable as $$
   select case t
@@ -115,7 +115,7 @@ create table public.users (
   role        public.user_role not null default 'MEMBER',
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now(),
-  -- Admins belong to IIMA Ventures; founders and members belong to a startup.
+  -- Admins belong to MiyeeSpace; founders and members belong to a startup.
   constraint users_role_startup check (
     (role = 'ADMIN' and startup_id is null) or
     (role <> 'ADMIN' and startup_id is not null)

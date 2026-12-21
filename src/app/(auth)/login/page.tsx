@@ -7,8 +7,8 @@ export const metadata: Metadata = { title: "Sign in" };
 
 const ERRORS: Record<string, string> = {
   "link-expired": "That sign-in link has expired or was already used. Request a new one.",
-  "no-profile": "Your account isn't linked to a startup yet. Contact the IIMA Ventures facility team.",
-  inactive: "Your access has been turned off. Ask your founder or the IIMA Ventures team to restore it.",
+  "no-profile": "Your account isn't linked to a startup yet. Contact the MiyeeSpace facility team.",
+  inactive: "Your access has been turned off. Ask your founder or the MiyeeSpace team to restore it.",
 };
 
 export default async function LoginPage({
@@ -24,7 +24,7 @@ export default async function LoginPage({
         <Card>
           <CardHeader>
             <CardTitle>Sign in</CardTitle>
-            <CardDescription>For incubated startups and the IIMA Ventures team.</CardDescription>
+            <CardDescription>For incubated startups and the MiyeeSpace team.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             {error && ERRORS[error] && (
@@ -36,7 +36,7 @@ export default async function LoginPage({
           </CardContent>
         </Card>
         <p className="text-center text-xs text-muted-foreground">
-          IIMA Ventures · Centre for Innovation Incubation and Entrepreneurship, IIM Ahmedabad
+          MiyeeSpace · Incubation & workspace booking
         </p>
       </div>
     </main>

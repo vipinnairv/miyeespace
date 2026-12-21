@@ -43,7 +43,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         <CardHeader className="flex-row flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col gap-1">
             <CardTitle>Statements</CardTitle>
-            <CardDescription>Plain statements with no tax lines (IIMA Ventures is GST-exempt).</CardDescription>
+            <CardDescription>Plain statements with no tax lines (no GST is applied).</CardDescription>
           </div>
           {startups.length > 0 && (
             <Button asChild variant="outline">

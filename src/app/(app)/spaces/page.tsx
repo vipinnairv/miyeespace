@@ -25,7 +25,7 @@ export default async function SpacesPage() {
     <>
       <PageHeader
         title={isAdmin ? "Spaces" : "Book a space"}
-        description="Shared spaces at the IIMA Ventures campus. All times are IST."
+        description="Shared spaces on campus. All times are IST."
       />
       {[
         { title: "Instant booking", hint: "Confirmed the moment you book.", list: instant },

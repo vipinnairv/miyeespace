@@ -48,7 +48,7 @@ drop policy if exists users_founder_remove_members on public.users;
 -- -----------------------------------------------------------------------------
 -- 2. Overage billing rate (INR per credit), effective by month.
 --    A history table means past statements keep the rate they were billed at.
---    IIMA Ventures / CIIE is GST-exempt: amounts are plain, no tax lines.
+--    No GST is applied: amounts are plain, no tax lines.
 -- -----------------------------------------------------------------------------
 create table public.billing_rates (
   id              uuid primary key default gen_random_uuid(),

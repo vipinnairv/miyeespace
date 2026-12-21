@@ -18,7 +18,7 @@ export function LoginForm({ next }: { next: string }) {
         </div>
         <p className="font-semibold">Check your inbox</p>
         <p className="text-sm text-muted-foreground">
-          If <span className="font-semibold text-foreground">{state.email}</span> is registered with IIMA Ventures,
+          If <span className="font-semibold text-foreground">{state.email}</span> is registered with MiyeeSpace,
           a sign-in link is on its way.
         </p>
       </div>

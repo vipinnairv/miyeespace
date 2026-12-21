@@ -30,7 +30,7 @@ export type Statement = {
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 export function statementNumber(startupId: string, month: string) {
-  return `IV-${month.slice(0, 4)}${month.slice(5, 7)}-${startupId.slice(0, 6).toUpperCase()}`;
+  return `MS-${month.slice(0, 4)}${month.slice(5, 7)}-${startupId.slice(0, 6).toUpperCase()}`;
 }
 
 export async function getOverageRate(month: string): Promise<number | null> {

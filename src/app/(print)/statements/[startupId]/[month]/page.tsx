@@ -41,8 +41,8 @@ export default async function StatementPage({ params }: { params: Promise<Params
       <article className="bg-white px-10 py-12 text-[13px] leading-relaxed text-black shadow-sm print:px-0 print:py-0 print:shadow-none">
         <header className="flex items-start justify-between gap-6 border-b-2 border-black pb-6">
           <div>
-            <div className="text-lg font-bold">IIMA Ventures</div>
-            <div className="text-neutral-600">CIIE Initiatives</div>
+            <div className="text-lg font-bold">MiyeeSpace</div>
+            <div className="text-neutral-600">Workspace & incubation</div>
             <div className="text-neutral-600">Indian Institute of Management Ahmedabad</div>
           </div>
           <div className="text-right">
@@ -146,7 +146,7 @@ export default async function StatementPage({ params }: { params: Promise<Params
 
         <footer className="mt-12 border-t border-neutral-300 pt-4 text-xs text-neutral-600">
           Overage is charged only for confirmed bookings that went beyond the month&apos;s free credits. Cancelled and
-          rejected bookings are not billed. Questions: contact the IIMA Ventures facility and finance team.
+          rejected bookings are not billed. Questions: contact the MiyeeSpace facility and finance team.
         </footer>
       </article>
     </div>

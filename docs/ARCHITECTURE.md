@@ -1,4 +1,4 @@
-# IIMA Ventures · Workspace & Incubation Booking: Architecture
+# MiyeeSpace · Workspace & Incubation Booking: Architecture
 
 ## Stack
 - **Next.js 16 (App Router)**, TypeScript (strict), Tailwind CSS v4, shadcn/ui
