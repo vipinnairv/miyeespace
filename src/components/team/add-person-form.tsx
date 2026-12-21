@@ -10,7 +10,12 @@ import { Input, Label, Select } from "@/components/ui/input";
 
 type Props =
   | { mode: "founder" }
-  | { mode: "admin"; startups: { id: string; name: string }[]; fixedStartupId?: string };
+  /** Org admin adding someone to a startup (founder or member). */
+  | { mode: "admin"; startups: { id: string; name: string }[]; fixedStartupId?: string }
+  /** Org admin adding their own admins and staff. */
+  | { mode: "org" }
+  /** Commander adding an admin to an organisation. */
+  | { mode: "commander"; orgId: string };
 
 export function AddPersonForm(props: Props) {
   const [state, onSubmit, pending] = useFormAction<AddPersonState>(addPerson, { ok: null });
@@ -41,7 +46,7 @@ export function AddPersonForm(props: Props) {
               <Select id="role" name="role" defaultValue={props.fixedStartupId ? "MEMBER" : "FOUNDER"}>
                 <option value="FOUNDER">Founder</option>
                 <option value="MEMBER">Member</option>
-                {!props.fixedStartupId && <option value="ADMIN">MiyeeSpace admin</option>}
+
               </Select>
             </div>
             {props.fixedStartupId ? (
@@ -49,8 +54,10 @@ export function AddPersonForm(props: Props) {
             ) : (
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="startupId">Startup</Label>
-                <Select id="startupId" name="startupId" defaultValue="">
-                  <option value="">None (admins only)</option>
+                <Select id="startupId" name="startupId" defaultValue="" required>
+                  <option value="" disabled>
+                    Choose a startup
+                  </option>
                   {props.startups.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.name}
@@ -61,10 +68,21 @@ export function AddPersonForm(props: Props) {
             )}
           </>
         )}
+        {props.mode === "org" && (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="role">Access</Label>
+            <Select id="role" name="role" defaultValue="STAFF">
+              <option value="STAFF">Staff: books rooms for the organisation</option>
+              <option value="ADMIN">Admin: manages rooms, startups, people and billing</option>
+            </Select>
+          </div>
+        )}
+        {props.mode === "commander" && <input type="hidden" name="orgId" value={props.orgId} />}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-muted-foreground">
           {props.mode === "founder" ? "Members can book within your credits. " : ""}
+          {props.mode === "org" ? "Staff bookings don't use startup credits. " : ""}
           They sign in from the login page with this email. No password needed.
         </p>
         <Button type="submit" disabled={pending}>

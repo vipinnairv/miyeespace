@@ -43,7 +43,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         <CardHeader className="flex-row flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col gap-1">
             <CardTitle>Statements</CardTitle>
-            <CardDescription>Plain statements with no tax lines (no GST is applied).</CardDescription>
+            <CardDescription>Black-and-white statements. GST is added only if you set a GST rate in Settings &amp; branding.</CardDescription>
           </div>
           {startups.length > 0 && (
             <Button asChild variant="outline">

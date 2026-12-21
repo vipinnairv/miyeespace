@@ -1,15 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Brand } from "@/components/layout/brand";
+import { LoginForm } from "@/components/auth/login-form";
+import { LOGIN_ERRORS } from "@/components/auth/login-errors";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Sign in" };
-
-const ERRORS: Record<string, string> = {
-  "link-expired": "That sign-in link has expired or was already used. Request a new one.",
-  "no-profile": "Your account isn't linked to a startup yet. Contact the MiyeeSpace facility team.",
-  inactive: "Your access has been turned off. Ask your founder or the MiyeeSpace team to restore it.",
-};
 
 export default async function LoginPage({
   searchParams,
@@ -18,25 +14,28 @@ export default async function LoginPage({
 }) {
   const { next, error } = await searchParams;
   return (
-    <main className="grid min-h-dvh place-items-center bg-surface px-4">
+    <main className="grid min-h-dvh place-items-center bg-surface px-4 py-10">
       <div className="flex w-full max-w-sm flex-col gap-6">
         <Brand className="justify-center" />
         <Card>
           <CardHeader>
             <CardTitle>Sign in</CardTitle>
-            <CardDescription>For incubated startups and the MiyeeSpace team.</CardDescription>
+            <CardDescription>Use the email your organisation registered for you.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            {error && ERRORS[error] && (
+            {error && LOGIN_ERRORS[error] && (
               <p className="rounded-md bg-accent-soft px-3 py-2 text-sm text-accent-foreground" role="alert">
-                {ERRORS[error]}
+                {LOGIN_ERRORS[error]}
               </p>
             )}
             <LoginForm next={next ?? "/dashboard"} />
           </CardContent>
         </Card>
-        <p className="text-center text-xs text-muted-foreground">
-          MiyeeSpace · Incubation & workspace booking
+        <p className="text-center text-sm text-muted-foreground">
+          Run an incubator or co-working space?{" "}
+          <Link href="/request-access" className="font-semibold text-primary hover:underline">
+            Request access
+          </Link>
         </p>
       </div>
     </main>

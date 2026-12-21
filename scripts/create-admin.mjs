@@ -1,6 +1,6 @@
-// Create the first MiyeeSpace admin on any Supabase project (local or hosted).
-// Usage: node --env-file=.env.local scripts/create-admin.mjs admin@example.com "Full Name"
-// After this, the admin signs in at /login and adds startups and people from the app.
+// Create the MiyeeSpace Commander (super admin) on any Supabase project (local or hosted).
+// Usage: node --env-file=.env.local scripts/create-admin.mjs you@example.com "Full Name"
+// The Commander signs in at /login, then onboards organisations and their admins from the app.
 import { createClient } from "@supabase/supabase-js";
 
 const [email, fullName] = process.argv.slice(2);
@@ -26,6 +26,6 @@ if (!userId) throw created.error ?? new Error("Could not create the account");
 
 const { error } = await db
   .from("users")
-  .upsert({ id: userId, email: normalized, full_name: fullName, role: "ADMIN", startup_id: null, is_active: true });
+  .upsert({ id: userId, email: normalized, full_name: fullName, role: "SUPER_ADMIN", org_id: null, startup_id: null, is_active: true });
 if (error) throw error;
-console.log(`✓ ${normalized} is an admin. Sign in at /login with this email.`);
+console.log(`✓ ${normalized} is the Commander. Sign in at /login with this email.`);

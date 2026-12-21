@@ -50,14 +50,28 @@ export async function getPendingApprovalCount(): Promise<number> {
   return count ?? 0;
 }
 
-export async function getTierDefaults(): Promise<Record<Enums<"incubation_tier">, number>> {
+/** The organisation's default monthly credits for each tier. */
+export function getTierDefaults(org: Tables<"organizations">): Record<Enums<"incubation_tier">, number> {
+  return {
+    DRAWING_BOARD: Number(org.credits_drawing_board),
+    LAUNCHPAD: Number(org.credits_launchpad),
+    LIFTOFF: Number(org.credits_liftoff),
+  };
+}
+
+export async function getPendingJoinCount(): Promise<number> {
   const supabase = await createClient();
-  const tiers = ["DRAWING_BOARD", "LAUNCHPAD", "LIFTOFF"] as const;
-  const values = await Promise.all(tiers.map((t) => supabase.rpc("tier_default_credits", { t })));
-  return Object.fromEntries(tiers.map((t, i) => [t, Number(values[i]?.data ?? 0)])) as Record<
-    Enums<"incubation_tier">,
-    number
-  >;
+  const { count } = await supabase
+    .from("join_requests")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "PENDING");
+  return count ?? 0;
+}
+
+export async function getNewEnquiryCount(): Promise<number> {
+  const supabase = await createClient();
+  const { count } = await supabase.from("enquiries").select("id", { count: "exact", head: true }).eq("status", "NEW");
+  return count ?? 0;
 }
 
 /** Long-term spaces (workstations, cubicles, cabins) not allocated to another startup. */

@@ -16,7 +16,9 @@ export function useFormAction<S>(fn: (prev: S, formData: FormData) => Promise<S>
   const [, startTransition] = useTransition();
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
+    // Include the clicked button (e.g. name="decision" value="decline").
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const formData = new FormData(event.currentTarget, submitter);
     startTransition(() => dispatch(formData));
   };
   return [state, onSubmit, pending] as const;

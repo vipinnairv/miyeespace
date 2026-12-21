@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { getProfile } from "@/lib/auth/session";
 
 export type LoginState = { status: "idle" | "sent" | "error"; message?: string; email?: string };
 
@@ -31,8 +32,10 @@ export async function sendMagicLink(_prev: LoginState, formData: FormData): Prom
   return { status: "sent", email: parsed.data };
 }
 
+/** Signs out and returns people to their organisation's own login page. */
 export async function signOut() {
   const supabase = await createClient();
+  const profile = await getProfile();
   await supabase.auth.signOut();
-  redirect("/login");
+  redirect(profile?.organization ? `/o/${profile.organization.slug}` : "/login");
 }

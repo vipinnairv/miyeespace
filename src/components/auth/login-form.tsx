@@ -7,7 +7,7 @@ import { sendMagicLink, type LoginState } from "@/lib/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 
-export function LoginForm({ next }: { next: string }) {
+export function LoginForm({ next, orgName }: { next: string; orgName?: string }) {
   const [state, onSubmit, pending] = useFormAction<LoginState>(sendMagicLink, { status: "idle" });
 
   if (state.status === "sent") {
@@ -18,7 +18,7 @@ export function LoginForm({ next }: { next: string }) {
         </div>
         <p className="font-semibold">Check your inbox</p>
         <p className="text-sm text-muted-foreground">
-          If <span className="font-semibold text-foreground">{state.email}</span> is registered with MiyeeSpace,
+          If <span className="font-semibold text-foreground">{state.email}</span> is registered with {orgName ?? "MiyeeSpace"},
           a sign-in link is on its way.
         </p>
       </div>

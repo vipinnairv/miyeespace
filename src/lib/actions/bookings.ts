@@ -61,7 +61,7 @@ export async function createBooking(_prev: BookingFormState, formData: FormData)
 
   revalidatePath("/", "layout"); // credit meter, bookings, availability
   if (data.status === "PENDING_APPROVAL") {
-    return { ok: true, message: "Request sent. The MiyeeSpace team will review it and confirm." };
+    return { ok: true, message: "Request sent. The facility team will review it and confirm." };
   }
   return {
     ok: true,

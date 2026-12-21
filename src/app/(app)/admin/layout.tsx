@@ -1,6 +1,6 @@
-import { requireRole } from "@/lib/auth/session";
+import { requireOrgRole } from "@/lib/auth/session";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  await requireRole("ADMIN");
+  await requireOrgRole("ADMIN");
   return <>{children}</>;
 }

@@ -34,7 +34,7 @@ const spaceSchema = z
 
 export async function saveSpace(_prev: SaveState, formData: FormData): Promise<SaveState> {
   const caller = await getProfile();
-  if (caller?.role !== "ADMIN" || !caller.is_active) return { ok: false, message: "Admins only." };
+  if (caller?.role !== "ADMIN" || !caller.is_active || !caller.org_id) return { ok: false, message: "Admins only." };
 
   const parsed = spaceSchema.safeParse({
     id: formData.get("id") || undefined,
@@ -67,7 +67,7 @@ export async function saveSpace(_prev: SaveState, formData: FormData): Promise<S
     return { ok: true, message: "Space saved." };
   }
 
-  const { error } = await supabase.from("spaces").insert({ ...row, category: v.category });
+  const { error } = await supabase.from("spaces").insert({ ...row, category: v.category, org_id: caller.org_id });
   if (error) return { ok: false, message: friendlyError(error) };
   revalidatePath("/", "layout");
   redirect("/admin/spaces");

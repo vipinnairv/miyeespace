@@ -44,27 +44,38 @@ Supabase → **Authentication → URL Configuration**:
 
 Without this, sign-in links send people back to the wrong place.
 
-## 4. Create the first admin
+## 4. Create the Commander (you, the MiyeeSpace super admin)
 
-1. Supabase → **Authentication → Users → Add user → Create new user**: enter the admin's email, tick
-   **Auto Confirm User**, leave the password empty.
+1. Supabase → **Authentication → Users → Add user → Create new user**: enter your email, tick
+   **Auto Confirm User**.
 2. SQL Editor, replace the email and name, then Run:
 
    ```sql
    insert into public.users (id, full_name, email, role)
-   select id, 'Your Name', email, 'ADMIN'
+   select id, 'Your Name', email, 'SUPER_ADMIN'
    from auth.users
    where email = 'you@example.com';
    ```
 
-3. Open the site, sign in with that email, and use **Startups**, **Space inventory** and **Billing** to set things up.
-   Set the overage rate on the Billing page before the first statements.
+3. Sign in at `/login`. You land on **Commander**:
+   - **Enquiries** lists requests from the public form at `/request-access`.
+   - **Organisations → New organisation** (or **Create organisation** on an enquiry) sets up an incubator or
+     co-working space, its first admin and, optionally, 5 starter rooms.
+4. Send the organisation's admin their sign-in link, `https://<site>/o/<link-name>`. From **Settings & branding**
+   they add their logo, colours and welcome text (this is their sign-in page), set tier credits and GST, then add
+   startups (one by one, **Bulk upload** from a CSV, or by approving **Join requests**) and their own staff under
+   **People & access**.
+
+## Upgrading a site set up before organisations existed
+
+Run `supabase/setup.sql` again in the SQL Editor (it rebuilds every table, so only do this while there is no real
+data), then run the SQL in step 4.2 to make yourself the Commander.
 
 ## Costs and limits to know
 
 - **Cloudflare Workers free plan:** 100,000 requests a day, but only 10 ms of CPU per request. Most pages wait on the
   database (which doesn't count), but if some pages show **Error 1102**, move to the Workers Paid plan.
-  The app's compressed size is about 1.4 MiB, inside the free plan's size limit.
+  The app's compressed size is about 1.5 MiB, inside the free plan's size limit.
 - **Supabase free plan:** 500 MB database, plenty for this app. Free projects pause after about a week with no database
   activity (Supabase emails first; opening the project un-pauses it).
 - **Sign-in emails:** Supabase's built-in sender allows only a few per hour. Before inviting a whole cohort, add your
