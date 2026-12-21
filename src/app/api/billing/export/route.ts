@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
   return new NextResponse(`\uFEFF${csv}\r\n`, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="miyeespace-overage-${ym}.csv"`,
+      "Content-Disposition": `attachment; filename="${profile.organization?.slug ?? "miyeespace"}-overage-${ym}.csv"`,
       "Cache-Control": "no-store",
     },
   });

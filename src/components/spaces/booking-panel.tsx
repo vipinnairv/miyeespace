@@ -19,7 +19,8 @@ type Props = {
   busy: BusyRange[];
   nowMinutes: number | null; // set when `date` is today
   balance: number; // free credits left in the booking's month
-  role: "FOUNDER" | "MEMBER" | "ADMIN";
+  /** FOUNDER/MEMBER book on startup credits; ADMIN/STAFF book for the organisation (no credits); VIEW is read-only. */
+  role: "FOUNDER" | "MEMBER" | "ADMIN" | "STAFF" | "VIEW";
 };
 
 const DAY_START = DAY_START_HOUR * 60;
@@ -28,7 +29,8 @@ const MAX_MINUTES = 12 * 60;
 const SLOTS = Array.from({ length: (DAY_END - DAY_START) / SLOT_MINUTES }, (_, i) => DAY_START + i * SLOT_MINUTES);
 
 export function BookingPanel({ space, date, busy, nowMinutes, balance, role }: Props) {
-  const canBook = role !== "ADMIN";
+  const canBook = role !== "VIEW";
+  const usesCredits = role === "FOUNDER" || role === "MEMBER";
   const [start, setStart] = useState<number | null>(null);
   const [duration, setDuration] = useState(60);
   const formRef = useRef<HTMLFormElement>(null);
@@ -183,12 +185,18 @@ export function BookingPanel({ space, date, busy, nowMinutes, balance, role }: P
                 </fieldset>
               )}
 
-              <div className="flex flex-col gap-1.5 rounded-md bg-surface p-3 text-sm">
-                <Row label="Cost" value={creditsLabel(cost)} strong />
-                <Row label="From free credits" value={formatCredits(covered)} />
-                {overage > 0 && <Row label="Overage (billed)" value={formatCredits(overage)} accent />}
-                <Row label="Left after booking" value={formatCredits(Math.max(balance - covered, 0))} />
-              </div>
+              {usesCredits ? (
+                <div className="flex flex-col gap-1.5 rounded-md bg-surface p-3 text-sm">
+                  <Row label="Cost" value={creditsLabel(cost)} strong />
+                  <Row label="From free credits" value={formatCredits(covered)} />
+                  {overage > 0 && <Row label="Overage (billed)" value={formatCredits(overage)} accent />}
+                  <Row label="Left after booking" value={formatCredits(Math.max(balance - covered, 0))} />
+                </div>
+              ) : (
+                <p className="rounded-md bg-surface p-3 text-sm text-muted-foreground">
+                  Organisation booking: no startup credits are used.
+                </p>
+              )}
 
               {memberBlocked && (
                 <p className="flex gap-2 rounded-md bg-accent-soft p-3 text-xs text-accent-foreground" role="alert">
@@ -202,15 +210,17 @@ export function BookingPanel({ space, date, busy, nowMinutes, balance, role }: P
                   {creditsLabel(overage)} beyond this month&apos;s allowance will be billed on your statement.
                 </p>
               )}
-              {space.requiresApproval && (
+              {space.requiresApproval && role !== "ADMIN" && (
                 <p className="flex gap-2 text-xs text-muted-foreground">
                   <CheckCircle2 className="size-4 shrink-0 text-primary" />
-                  We hold the slot and credits while the facility team reviews. Rejected requests are fully refunded.
+                  {usesCredits
+                    ? "We hold the slot and credits while the facility team reviews. Rejected requests are fully refunded."
+                    : "We hold the slot while the facility team reviews your request."}
                 </p>
               )}
 
               <Button type="submit" size="lg" disabled={pending || start === null || memberBlocked}>
-                {pending ? "Booking…" : space.requiresApproval ? "Request booking" : "Confirm booking"}
+                {pending ? "Booking…" : space.requiresApproval && role !== "ADMIN" ? "Request booking" : "Confirm booking"}
               </Button>
             </form>
           </CardContent>

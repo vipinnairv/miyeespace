@@ -2,7 +2,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import type { Database } from "@/types/database.types";
 
-const PUBLIC_PATHS = ["/login", "/auth"];
+// Sign-in pages, the auth callback, organisation login/join pages (/o/<slug>) and the enquiry form.
+const PUBLIC_PATHS = ["/login", "/auth", "/o", "/request-access"];
+const isOrgLogin = (path: string) => /^\/o\/[^/]+\/?$/.test(path);
 
 /** Refreshes the Supabase session cookie and keeps signed-out users on /login. */
 export async function updateSession(request: NextRequest) {
@@ -36,7 +38,7 @@ export async function updateSession(request: NextRequest) {
   }
   // Signed-in users skip /login, unless they were sent there with an error
   // (no profile, deactivated): bouncing them back would loop.
-  if (signedIn && path === "/login" && !request.nextUrl.searchParams.has("error")) {
+  if (signedIn && (path === "/login" || isOrgLogin(path)) && !request.nextUrl.searchParams.has("error")) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     url.search = "";

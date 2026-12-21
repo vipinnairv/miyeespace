@@ -1,9 +1,22 @@
 import type { Enums } from "@/types/database.types";
 
 export const ROLE_LABEL: Record<Enums<"user_role">, string> = {
+  SUPER_ADMIN: "Commander",
   ADMIN: "Admin",
+  STAFF: "Staff",
   FOUNDER: "Founder",
   MEMBER: "Member",
+};
+
+export const ORG_TYPES = ["INCUBATOR", "ACCELERATOR", "COWORKING", "UNIVERSITY", "CORPORATE", "OTHER"] as const;
+export type OrgType = (typeof ORG_TYPES)[number];
+export const ORG_TYPE_LABEL: Record<OrgType, string> = {
+  INCUBATOR: "Incubator",
+  ACCELERATOR: "Accelerator",
+  COWORKING: "Co-working space",
+  UNIVERSITY: "University / campus",
+  CORPORATE: "Corporate innovation centre",
+  OTHER: "Other",
 };
 
 export const TIER_LABEL: Record<Enums<"incubation_tier">, string> = {

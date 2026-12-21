@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, FileText } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { requireOrgRole } from "@/lib/auth/session";
 import { contractStatus, getAvailableCabins, getTierDefaults } from "@/lib/queries";
 import { TIER_LABEL } from "@/lib/domain";
 import { addMonths, formatMonth, monthStartIST, todayIST } from "@/lib/utils";
@@ -20,15 +21,15 @@ export default async function StartupDetailPage({
   params: Promise<{ startupId: string }>;
   searchParams: Promise<{ created?: string }>;
 }) {
-  const [{ startupId }, { created }] = await Promise.all([params, searchParams]);
+  const [{ startupId }, { created }, profile] = await Promise.all([params, searchParams, requireOrgRole("ADMIN")]);
   const supabase = await createClient();
   const { data: startup } = await supabase.from("startups").select("*").eq("id", startupId).maybeSingle();
   if (!startup) notFound();
 
-  const [{ data: people }, cabins, tierDefaults] = await Promise.all([
+  const tierDefaults = getTierDefaults(profile.organization);
+  const [{ data: people }, cabins] = await Promise.all([
     supabase.from("users").select("id, full_name, email, role, is_active").eq("startup_id", startup.id).order("role").order("full_name"),
     getAvailableCabins(startup.id),
-    getTierDefaults(),
   ]);
 
   // Statement months: contract start (or 6 months back) to this month, newest first.

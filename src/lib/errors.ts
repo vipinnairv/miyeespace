@@ -7,10 +7,12 @@ export function friendlyError(error: Pick<PostgrestError, "code" | "message"> | 
     case "23P01":
       return "That slot was just taken. Pick another time.";
     case "42501":
-      return error.message.includes("admin") ? "Only MiyeeSpace admins can do that." : error.message;
+      return error.message.includes("admin") ? "Only admins can do that." : error.message;
     case "23505":
       if (error.message.includes("cabin_assigned")) return "That space is already allocated to another startup.";
       if (error.message.includes("billing_rates")) return "A rate already starts that month. Edit it instead.";
+      if (error.message.includes("organizations_slug")) return "That link name is already taken. Try another.";
+      if (error.message.includes("_org_name")) return "That name is already used in your organisation.";
       return "That name or email is already in use.";
     case "23514":
     case "P0002":

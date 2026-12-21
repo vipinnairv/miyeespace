@@ -51,7 +51,7 @@ export default async function ApprovalsPage() {
                 </div>
                 <div className="flex shrink-0 flex-col gap-1 text-sm md:text-right">
                   <div className="font-semibold">
-                    {b.startup?.name}{" "}
+                    {b.startup?.name ?? "Organisation staff"}{" "}
                     {b.startup && <Badge variant="accent">{TIER_LABEL[b.startup.tier]}</Badge>}
                   </div>
                   <div className="text-muted-foreground">

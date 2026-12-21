@@ -34,7 +34,8 @@ const startupSchema = z
 
 export async function saveStartup(_prev: SaveState, formData: FormData): Promise<SaveState> {
   const caller = await getProfile();
-  if (caller?.role !== "ADMIN" || !caller.is_active) return { ok: false, message: "Admins only." };
+  if (caller?.role !== "ADMIN" || !caller.is_active || !caller.org_id) return { ok: false, message: "Admins only." };
+  const orgId = caller.org_id;
 
   const parsed = startupSchema.safeParse({
     id: formData.get("id") || undefined,
@@ -51,7 +52,7 @@ export async function saveStartup(_prev: SaveState, formData: FormData): Promise
   const supabase = await createClient();
   let credits = v.monthlyCredits;
   if (credits === null) {
-    const { data } = await supabase.rpc("tier_default_credits", { t: v.tier });
+    const { data } = await supabase.rpc("org_tier_credits", { p_org: orgId, t: v.tier });
     credits = Number(data ?? 0);
   }
 
@@ -71,7 +72,7 @@ export async function saveStartup(_prev: SaveState, formData: FormData): Promise
     return { ok: true, message: "Saved. Credit changes apply from next month's allowance." };
   }
 
-  const { data, error } = await supabase.from("startups").insert(row).select("id").single();
+  const { data, error } = await supabase.from("startups").insert({ ...row, org_id: orgId }).select("id").single();
   if (error || !data) return { ok: false, message: friendlyError(error) };
   revalidatePath("/", "layout");
   redirect(`/admin/startups/${data.id}?created=1`);

@@ -24,6 +24,12 @@ export default async function StatementPage({ params }: { params: Promise<Params
   const month = `${ym}-01`;
   const s = await getStatement(startupId, month);
   if (!s) notFound();
+  const org = profile.organization;
+  const gstRate = Number(org?.gst_rate ?? 0);
+  const subtotal = s.lines.length === 0 ? 0 : s.totalAmount;
+  const gst = subtotal === null || gstRate === 0 ? 0 : Math.round(subtotal * gstRate) / 100;
+  const total = subtotal === null ? null : Math.round((subtotal + gst) * 100) / 100;
+  const orgAddress = [org?.address, org?.city].filter(Boolean).join(", ");
   const periodEnd = addDays(addMonths(month, 1), -1);
   const backHref = profile.role === "ADMIN" ? `/admin/billing?month=${ym}` : `/credits?month=${ym}`;
   const ist = (d: string) => formatDate(`${d}T12:00:00+05:30`);
@@ -40,10 +46,17 @@ export default async function StatementPage({ params }: { params: Promise<Params
       {/* Black-and-white statement sheet */}
       <article className="bg-white px-10 py-12 text-[13px] leading-relaxed text-black shadow-sm print:px-0 print:py-0 print:shadow-none">
         <header className="flex items-start justify-between gap-6 border-b-2 border-black pb-6">
-          <div>
-            <div className="text-lg font-bold">MiyeeSpace</div>
-            <div className="text-neutral-600">Workspace & incubation</div>
-            <div className="text-neutral-600">Indian Institute of Management Ahmedabad</div>
+          <div className="flex items-start gap-4">
+            {org?.logo_url && (
+              // eslint-disable-next-line @next/next/no-img-element -- printed in black and white
+              <img src={org.logo_url} alt="" className="size-14 object-contain grayscale" />
+            )}
+            <div>
+              <div className="text-lg font-bold">{org?.name ?? "MiyeeSpace"}</div>
+              {org?.tagline && <div className="text-neutral-600">{org.tagline}</div>}
+              {orgAddress && <div className="text-neutral-600">{orgAddress}</div>}
+              {gstRate > 0 && org?.gstin && <div className="text-neutral-600">GSTIN: {org.gstin}</div>}
+            </div>
           </div>
           <div className="text-right">
             <div className="text-lg font-bold uppercase tracking-wide">Statement</div>
@@ -133,20 +146,34 @@ export default async function StatementPage({ params }: { params: Promise<Params
           )}
         </section>
 
-        <section className="mt-8 flex justify-end">
+        <section className="mt-8 flex flex-col items-end gap-2">
+          {gstRate > 0 && subtotal !== null && (
+            <dl className="w-72 text-sm tabular-nums">
+              <div className="flex justify-between">
+                <dt>Subtotal</dt>
+                <dd>{formatINR(subtotal)}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt>GST @ {gstRate}%</dt>
+                <dd>{formatINR(gst)}</dd>
+              </div>
+            </dl>
+          )}
           <div className="w-72 border-2 border-black px-4 py-3">
             <div className="flex justify-between text-xs font-bold uppercase">
               <span>Total payable</span>
             </div>
             <div className="text-right text-2xl font-bold tabular-nums">
-              {s.lines.length === 0 ? formatINR(0) : s.totalAmount === null ? "To be confirmed" : formatINR(s.totalAmount)}
+              {total === null ? "To be confirmed" : formatINR(total)}
             </div>
           </div>
         </section>
 
         <footer className="mt-12 border-t border-neutral-300 pt-4 text-xs text-neutral-600">
           Overage is charged only for confirmed bookings that went beyond the month&apos;s free credits. Cancelled and
-          rejected bookings are not billed. Questions: contact the MiyeeSpace facility and finance team.
+          rejected bookings are not billed.{" "}
+          {gstRate === 0 && "No GST is charged. "}
+          Questions: contact the {org?.name ?? "facility"} team{org?.contact_email ? ` at ${org.contact_email}` : ""}.
         </footer>
       </article>
     </div>

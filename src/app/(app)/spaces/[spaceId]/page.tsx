@@ -119,7 +119,7 @@ export default async function SpaceDetailPage({
         busy={busy}
         nowMinutes={date === today ? nowMinutesIST() : null}
         balance={snapshot?.balance ?? 0}
-        role={space.is_active ? profile.role : "ADMIN"}
+        role={space.is_active && profile.role !== "SUPER_ADMIN" ? profile.role : "VIEW"}
       />
 
       {isAdmin && (

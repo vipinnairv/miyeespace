@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, Upload } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { contractStatus } from "@/lib/queries";
 import { TIER_LABEL } from "@/lib/domain";
@@ -29,11 +29,18 @@ export default async function StartupsPage() {
         title="Startups"
         description="Incubated startups, their tier, contract and workspace."
         actions={
-          <Button asChild>
-            <Link href="/admin/startups/new">
-              <Plus /> Add startup
-            </Link>
-          </Button>
+          <>
+            <Button asChild variant="outline">
+              <Link href="/admin/startups/import">
+                <Upload /> Bulk upload
+              </Link>
+            </Button>
+            <Button asChild>
+              <Link href="/admin/startups/new">
+                <Plus /> Add startup
+              </Link>
+            </Button>
+          </>
         }
       />
       <Card>

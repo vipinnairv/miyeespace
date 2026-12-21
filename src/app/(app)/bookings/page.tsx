@@ -32,7 +32,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
     .limit(200);
 
   // RLS already limits founders/members to their startup; members see only their own here.
-  if (profile.role === "MEMBER") query = query.eq("user_id", profile.id);
+  if (profile.role === "MEMBER" || profile.role === "STAFF") query = query.eq("user_id", profile.id);
   query =
     view === "upcoming"
       ? query.gte("ends_at", now).in("status", LIVE_STATUSES).order("starts_at", { ascending: true })
@@ -101,7 +101,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
                     </div>
                   </TableCell>
                   <TableCell className="font-semibold">{b.space?.name}</TableCell>
-                  {isAdmin && <TableCell>{b.startup?.name}</TableCell>}
+                  {isAdmin && <TableCell>{b.startup?.name ?? <span className="text-muted-foreground">Organisation staff</span>}</TableCell>}
                   <TableCell className="max-w-64">
                     <div className="truncate" title={b.purpose}>{b.purpose}</div>
                     <div className="text-xs text-muted-foreground">

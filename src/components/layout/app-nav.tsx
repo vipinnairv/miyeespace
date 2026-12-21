@@ -2,7 +2,21 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, CalendarCheck, ClipboardCheck, Coins, LayoutDashboard, MapPin, Receipt, Users, Warehouse } from "lucide-react";
+import {
+  Building2,
+  CalendarCheck,
+  ClipboardCheck,
+  Coins,
+  Inbox,
+  LayoutDashboard,
+  Landmark,
+  MapPin,
+  Receipt,
+  Settings,
+  UserPlus,
+  Users,
+  Warehouse,
+} from "lucide-react";
 import type { Enums } from "@/types/database.types";
 import { cn } from "@/lib/utils";
 
@@ -11,31 +25,39 @@ type NavItem = {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
   roles: Enums<"user_role">[];
-  badgeKey?: "pending";
+  badgeKey?: "pending" | "joins" | "enquiries";
 };
 
 const NAV: NavItem[] = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ["ADMIN", "FOUNDER", "MEMBER"] },
+  // Commander (MiyeeSpace super admin)
+  { href: "/commander", label: "Overview", icon: LayoutDashboard, roles: ["SUPER_ADMIN"] },
+  { href: "/commander/enquiries", label: "Enquiries", icon: Inbox, roles: ["SUPER_ADMIN"], badgeKey: "enquiries" },
+  { href: "/commander/organizations", label: "Organisations", icon: Landmark, roles: ["SUPER_ADMIN"] },
+  // Everyone in an organisation
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ["ADMIN", "STAFF", "FOUNDER", "MEMBER"] },
+  { href: "/spaces", label: "Book a space", icon: MapPin, roles: ["ADMIN", "STAFF", "FOUNDER", "MEMBER"] },
+  { href: "/bookings", label: "My bookings", icon: CalendarCheck, roles: ["STAFF", "FOUNDER", "MEMBER"] },
   // Startup side
-  { href: "/spaces", label: "Book a space", icon: MapPin, roles: ["FOUNDER", "MEMBER"] },
-  { href: "/bookings", label: "My bookings", icon: CalendarCheck, roles: ["FOUNDER", "MEMBER"] },
   { href: "/credits", label: "Credit ledger", icon: Coins, roles: ["FOUNDER"] },
   { href: "/team", label: "Team", icon: Users, roles: ["FOUNDER"] },
-  // Admin side
+  // Organisation admin side
   { href: "/admin/approvals", label: "Approvals", icon: ClipboardCheck, roles: ["ADMIN"], badgeKey: "pending" },
   { href: "/bookings", label: "All bookings", icon: CalendarCheck, roles: ["ADMIN"] },
   { href: "/admin/startups", label: "Startups", icon: Building2, roles: ["ADMIN"] },
+  { href: "/admin/join-requests", label: "Join requests", icon: UserPlus, roles: ["ADMIN"], badgeKey: "joins" },
+  { href: "/admin/people", label: "People & access", icon: Users, roles: ["ADMIN"] },
   { href: "/admin/spaces", label: "Space inventory", icon: Warehouse, roles: ["ADMIN"] },
   { href: "/admin/billing", label: "Billing", icon: Receipt, roles: ["ADMIN"] },
+  { href: "/admin/settings", label: "Settings & branding", icon: Settings, roles: ["ADMIN"] },
 ];
 
 export function AppNav({
   role,
-  pendingCount = 0,
+  counts = {},
   orientation = "vertical",
 }: {
   role: Enums<"user_role">;
-  pendingCount?: number;
+  counts?: Partial<Record<NonNullable<NavItem["badgeKey"]>, number>>;
   orientation?: "vertical" | "horizontal";
 }) {
   const pathname = usePathname();
@@ -47,7 +69,10 @@ export function AppNav({
       className={cn(orientation === "vertical" ? "flex flex-col gap-1" : "flex gap-1 overflow-x-auto")}
     >
       {items.map((item) => {
-        const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+        // "/commander" is a prefix of its sub-pages, so match it exactly.
+        const active =
+          pathname === item.href || (item.href !== "/commander" && pathname.startsWith(`${item.href}/`));
+        const badge = item.badgeKey ? (counts[item.badgeKey] ?? 0) : 0;
         const Icon = item.icon;
         return (
           <Link
@@ -63,9 +88,9 @@ export function AppNav({
           >
             <Icon className="size-4 shrink-0" />
             <span className="flex-1">{item.label}</span>
-            {item.badgeKey === "pending" && pendingCount > 0 && (
+            {badge > 0 && (
               <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold text-accent-foreground">
-                {pendingCount}
+                {badge}
               </span>
             )}
           </Link>

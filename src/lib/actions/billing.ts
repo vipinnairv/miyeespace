@@ -15,15 +15,20 @@ const rateSchema = z.object({
 /** Set the INR price of one overage credit from a month onward (re-saving a month updates it). */
 export async function setOverageRate(_prev: SaveState, formData: FormData): Promise<SaveState> {
   const caller = await getProfile();
-  if (caller?.role !== "ADMIN" || !caller.is_active) return { ok: false, message: "Admins only." };
+  if (caller?.role !== "ADMIN" || !caller.is_active || !caller.org_id) return { ok: false, message: "Admins only." };
 
   const parsed = rateSchema.safeParse({ month: formData.get("month"), inrPerCredit: formData.get("inrPerCredit") });
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Check the form." };
 
   const supabase = await createClient();
   const { error } = await supabase.from("billing_rates").upsert(
-    { effective_from: `${parsed.data.month}-01`, inr_per_credit: parsed.data.inrPerCredit, set_by: caller.id },
-    { onConflict: "effective_from" },
+    {
+      org_id: caller.org_id,
+      effective_from: `${parsed.data.month}-01`,
+      inr_per_credit: parsed.data.inrPerCredit,
+      set_by: caller.id,
+    },
+    { onConflict: "org_id,effective_from" },
   );
   if (error) return { ok: false, message: friendlyError(error) };
   revalidatePath("/", "layout");

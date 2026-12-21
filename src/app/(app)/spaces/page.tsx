@@ -19,7 +19,7 @@ export default async function SpacesPage() {
   const instant = (spaces ?? []).filter((s) => !s.requires_approval);
   const approval = (spaces ?? []).filter((s) => s.requires_approval);
   const isAdmin = profile.role === "ADMIN";
-  const actionLabel = isAdmin ? "View schedule" : "Check availability";
+  const actionLabel = isAdmin ? "Book or view schedule" : "Check availability";
 
   return (
     <>

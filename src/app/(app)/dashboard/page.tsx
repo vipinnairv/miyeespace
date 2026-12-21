@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CalendarPlus } from "lucide-react";
+import { redirect } from "next/navigation";
 import { requireProfile, type Profile } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { getCreditSnapshot } from "@/lib/queries";
@@ -23,7 +24,87 @@ function greeting() {
 
 export default async function DashboardPage() {
   const profile = await requireProfile();
-  return profile.role === "ADMIN" ? <AdminDashboard profile={profile} /> : <StartupDashboard profile={profile} />;
+  if (profile.role === "SUPER_ADMIN") redirect("/commander");
+  if (profile.role === "ADMIN") return <AdminDashboard profile={profile} />;
+  if (profile.role === "STAFF") return <StaffDashboard profile={profile} />;
+  return <StartupDashboard profile={profile} />;
+}
+
+/** Organisation employees: their own upcoming bookings and quick links. No credits. */
+async function StaffDashboard({ profile }: { profile: Profile }) {
+  const supabase = await createClient();
+  const [{ data: upcoming }, { data: spaces }] = await Promise.all([
+    supabase
+      .from("bookings")
+      .select("id, starts_at, ends_at, status, space:spaces(name)")
+      .eq("user_id", profile.id)
+      .gte("ends_at", new Date().toISOString())
+      .in("status", LIVE_STATUSES)
+      .order("starts_at")
+      .limit(8),
+    supabase.from("spaces").select("id, name, requires_approval").eq("is_bookable", true).eq("is_active", true).order("name"),
+  ]);
+  return (
+    <>
+      <PageHeader
+        title={`${greeting()}, ${profile.full_name.split(" ")[0]}`}
+        description={`${profile.organization?.name ?? ""} · Staff bookings don't use startup credits.`}
+        actions={
+          <Button asChild>
+            <Link href="/spaces">
+              <CalendarPlus /> Book a space
+            </Link>
+          </Button>
+        }
+      />
+      <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+        <Card>
+          <CardHeader className="flex-row items-center justify-between">
+            <CardTitle>Your upcoming bookings</CardTitle>
+            <Link href="/bookings" className="text-sm font-semibold text-primary hover:underline">
+              View all
+            </Link>
+          </CardHeader>
+          <CardContent>
+            {upcoming && upcoming.length > 0 ? (
+              <ul className="divide-y">
+                {upcoming.map((b) => (
+                  <li key={b.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                    <div className="flex min-w-0 flex-col">
+                      <span className="font-semibold">{b.space?.name}</span>
+                      <span className="text-sm text-muted-foreground">
+                        {formatDate(b.starts_at)} · {formatTime(b.starts_at)} – {formatTime(b.ends_at)}
+                      </span>
+                    </div>
+                    <StatusBadge status={b.status} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="py-6 text-center text-sm text-muted-foreground">No bookings yet.</p>
+            )}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Quick book</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="flex flex-col gap-1">
+              {(spaces ?? []).map((s) => (
+                <li key={s.id}>
+                  <Link href={`/spaces/${s.id}`} className="flex items-center justify-between gap-2 rounded-md px-2 py-2 text-sm hover:bg-primary-soft">
+                    <span className="font-semibold">{s.name}</span>
+                    <ArrowRight className="size-4 text-muted-foreground" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      </div>
+    </>
+  );
 }
 
 async function StartupDashboard({ profile }: { profile: Profile }) {
