@@ -1,0 +1,78 @@
+import "server-only";
+import { createClient } from "@/lib/supabase/server";
+import { addDays, addMonths, monthStartIST } from "@/lib/utils";
+import type { Enums, Tables } from "@/types/database.types";
+
+export type CreditSnapshot = {
+  month: string;
+  allocated: number;
+  used: number; // deductions net of refunds
+  balance: number;
+};
+
+/**
+ * This month's free-credit position. Allowances are posted lazily on the
+ * month's first booking, so before then we show the tier allowance as pending.
+ */
+export async function getCreditSnapshot(
+  startup: Tables<"startups">,
+  month: string = monthStartIST(),
+): Promise<CreditSnapshot> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("v_monthly_credit_summary")
+    .select("allocated, deducted, refunded, balance")
+    .eq("startup_id", startup.id)
+    .eq("period_month", month)
+    .maybeSingle();
+
+  if (data && Number(data.allocated) > 0) {
+    return {
+      month,
+      allocated: Number(data.allocated),
+      used: Number(data.deducted) - Number(data.refunded),
+      balance: Number(data.balance),
+    };
+  }
+  // Same rule as ensure_monthly_allocation: the contract must overlap the month.
+  const monthEnd = addDays(addMonths(month, 1), -1);
+  const inContract = month <= startup.contract_end && monthEnd >= startup.contract_start;
+  const allocated = inContract ? Number(startup.monthly_credits) : 0;
+  return { month, allocated, used: 0, balance: allocated };
+}
+
+export async function getPendingApprovalCount(): Promise<number> {
+  const supabase = await createClient();
+  const { count } = await supabase
+    .from("bookings")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "PENDING_APPROVAL");
+  return count ?? 0;
+}
+
+export async function getTierDefaults(): Promise<Record<Enums<"incubation_tier">, number>> {
+  const supabase = await createClient();
+  const tiers = ["DRAWING_BOARD", "LAUNCHPAD", "LIFTOFF"] as const;
+  const values = await Promise.all(tiers.map((t) => supabase.rpc("tier_default_credits", { t })));
+  return Object.fromEntries(tiers.map((t, i) => [t, Number(values[i]?.data ?? 0)])) as Record<
+    Enums<"incubation_tier">,
+    number
+  >;
+}
+
+/** Long-term spaces (workstations, cubicles, cabins) not allocated to another startup. */
+export async function getAvailableCabins(forStartupId?: string) {
+  const supabase = await createClient();
+  const [{ data: spaces }, { data: taken }] = await Promise.all([
+    supabase.from("spaces").select("id, name, capacity").eq("is_bookable", false).eq("is_active", true).order("name"),
+    supabase.from("startups").select("id, cabin_assigned").not("cabin_assigned", "is", null),
+  ]);
+  const takenByOthers = new Set((taken ?? []).filter((s) => s.id !== forStartupId).map((s) => s.cabin_assigned));
+  return (spaces ?? []).filter((s) => !takenByOthers.has(s.id));
+}
+
+export function contractStatus(s: { contract_start: string; contract_end: string }, today: string) {
+  if (today < s.contract_start) return "upcoming" as const;
+  if (today > s.contract_end) return "ended" as const;
+  return "active" as const;
+}
