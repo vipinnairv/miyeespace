@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+/*
+ * IIMA Ventures theme: light-first, white surfaces,
+ * Cyberblue for primary actions, Amber for highlights.
+ */
+:root {
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --surface: #f7f9fc;          /* page wash behind cards */
+  --card: #ffffff;
+  --muted: #f1f5f9;
+  --muted-foreground: #5b6474;
+  --border: #e3e8ef;
+  --ring: #0057d9;
+
+  --primary: #0057d9;          /* Cyberblue */
+  --primary-hover: #0047b3;
+  --primary-foreground: #ffffff;
+  --primary-soft: #e8f0fd;
+
+  --accent: #f59e0b;           /* Amber */
+  --accent-soft: #fef3c7;
+  --accent-foreground: #78350f;
+
+  --success: #15803d;
+  --success-soft: #dcfce7;
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+
+  --radius: 0.5rem;
+}
+
+@theme inline {
+  --font-sans: Verdana, Calibri, "Segoe UI", Tahoma, Geneva, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    font-size: 14px; /* Verdana runs wide; 14px reads like 15–16px elsewhere */
+  }
+  body {
+    background: var(--color-surface);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}
