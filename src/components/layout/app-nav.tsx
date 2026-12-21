@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarCheck, ClipboardCheck, Coins, LayoutDashboard, MapPin } from "lucide-react";
+import { Building2, CalendarCheck, ClipboardCheck, Coins, LayoutDashboard, MapPin, Receipt, Users, Warehouse } from "lucide-react";
 import type { Enums } from "@/types/database.types";
 import { cn } from "@/lib/utils";
 
@@ -16,12 +16,17 @@ type NavItem = {
 
 const NAV: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ["ADMIN", "FOUNDER", "MEMBER"] },
+  // Startup side
   { href: "/spaces", label: "Book a space", icon: MapPin, roles: ["FOUNDER", "MEMBER"] },
-  { href: "/spaces", label: "Spaces", icon: MapPin, roles: ["ADMIN"] },
   { href: "/bookings", label: "My bookings", icon: CalendarCheck, roles: ["FOUNDER", "MEMBER"] },
-  { href: "/bookings", label: "All bookings", icon: CalendarCheck, roles: ["ADMIN"] },
   { href: "/credits", label: "Credit ledger", icon: Coins, roles: ["FOUNDER"] },
+  { href: "/team", label: "Team", icon: Users, roles: ["FOUNDER"] },
+  // Admin side
   { href: "/admin/approvals", label: "Approvals", icon: ClipboardCheck, roles: ["ADMIN"], badgeKey: "pending" },
+  { href: "/bookings", label: "All bookings", icon: CalendarCheck, roles: ["ADMIN"] },
+  { href: "/admin/startups", label: "Startups", icon: Building2, roles: ["ADMIN"] },
+  { href: "/admin/spaces", label: "Space inventory", icon: Warehouse, roles: ["ADMIN"] },
+  { href: "/admin/billing", label: "Billing", icon: Receipt, roles: ["ADMIN"] },
 ];
 
 export function AppNav({

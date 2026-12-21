@@ -44,3 +44,13 @@ export function readAv(value: unknown): AvRequirements {
 export const DAY_START_HOUR = 8;
 export const DAY_END_HOUR = 21;
 export const SLOT_MINUTES = 30;
+
+export const LONG_TERM_CATEGORIES: Enums<"space_category">[] = ["DEDICATED_WORKSTATION", "OPEN_CUBICLE", "ENCLOSED_CABIN"];
+export const APPROVAL_CATEGORIES: Enums<"space_category">[] = ["BOARDROOM", "CONFERENCE_HALL", "COURTYARD"];
+
+/** Seat limits, mirroring the spaces_capacity_by_category check constraint. */
+export const CAPACITY_RULE: Partial<Record<Enums<"space_category">, { min: number; max: number }>> = {
+  DEDICATED_WORKSTATION: { min: 1, max: 4 },
+  OPEN_CUBICLE: { min: 1, max: 6 },
+  ENCLOSED_CABIN: { min: 6, max: 12 },
+};

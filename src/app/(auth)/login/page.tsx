@@ -8,6 +8,7 @@ export const metadata: Metadata = { title: "Sign in" };
 const ERRORS: Record<string, string> = {
   "link-expired": "That sign-in link has expired or was already used. Request a new one.",
   "no-profile": "Your account isn't linked to a startup yet. Contact the IIMA Ventures facility team.",
+  inactive: "Your access has been turned off. Ask your founder or the IIMA Ventures team to restore it.",
 };
 
 export default async function LoginPage({

@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { addDays, addMonths, monthStartIST } from "@/lib/utils";
-import type { Tables } from "@/types/database.types";
+import type { Enums, Tables } from "@/types/database.types";
 
 export type CreditSnapshot = {
   month: string;
@@ -48,4 +48,31 @@ export async function getPendingApprovalCount(): Promise<number> {
     .select("id", { count: "exact", head: true })
     .eq("status", "PENDING_APPROVAL");
   return count ?? 0;
+}
+
+export async function getTierDefaults(): Promise<Record<Enums<"incubation_tier">, number>> {
+  const supabase = await createClient();
+  const tiers = ["DRAWING_BOARD", "LAUNCHPAD", "LIFTOFF"] as const;
+  const values = await Promise.all(tiers.map((t) => supabase.rpc("tier_default_credits", { t })));
+  return Object.fromEntries(tiers.map((t, i) => [t, Number(values[i]?.data ?? 0)])) as Record<
+    Enums<"incubation_tier">,
+    number
+  >;
+}
+
+/** Long-term spaces (workstations, cubicles, cabins) not allocated to another startup. */
+export async function getAvailableCabins(forStartupId?: string) {
+  const supabase = await createClient();
+  const [{ data: spaces }, { data: taken }] = await Promise.all([
+    supabase.from("spaces").select("id, name, capacity").eq("is_bookable", false).eq("is_active", true).order("name"),
+    supabase.from("startups").select("id, cabin_assigned").not("cabin_assigned", "is", null),
+  ]);
+  const takenByOthers = new Set((taken ?? []).filter((s) => s.id !== forStartupId).map((s) => s.cabin_assigned));
+  return (spaces ?? []).filter((s) => !takenByOthers.has(s.id));
+}
+
+export function contractStatus(s: { contract_start: string; contract_end: string }, today: string) {
+  if (today < s.contract_start) return "upcoming" as const;
+  if (today > s.contract_end) return "ended" as const;
+  return "active" as const;
 }

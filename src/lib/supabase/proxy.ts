@@ -34,7 +34,9 @@ export async function updateSession(request: NextRequest) {
     url.search = path === "/" ? "" : `?next=${encodeURIComponent(path)}`;
     return NextResponse.redirect(url);
   }
-  if (signedIn && path === "/login") {
+  // Signed-in users skip /login, unless they were sent there with an error
+  // (no profile, deactivated): bouncing them back would loop.
+  if (signedIn && path === "/login" && !request.nextUrl.searchParams.has("error")) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     url.search = "";

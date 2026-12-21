@@ -25,6 +25,39 @@ export type Database = {
   };
   public: {
     Tables: {
+      billing_rates: {
+        Row: {
+          created_at: string;
+          effective_from: string;
+          id: string;
+          inr_per_credit: number;
+          set_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          effective_from: string;
+          id?: string;
+          inr_per_credit: number;
+          set_by?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          effective_from?: string;
+          id?: string;
+          inr_per_credit?: number;
+          set_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "billing_rates_set_by_fkey";
+            columns: ["set_by"];
+            isOneToOne: false;
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       bookings: {
         Row: {
           admin_note: string | null;
@@ -265,6 +298,7 @@ export type Database = {
           email: string;
           full_name: string;
           id: string;
+          is_active: boolean;
           role: Database["public"]["Enums"]["user_role"];
           startup_id: string | null;
           updated_at: string;
@@ -275,6 +309,7 @@ export type Database = {
           email: string;
           full_name: string;
           id: string;
+          is_active?: boolean;
           role?: Database["public"]["Enums"]["user_role"];
           startup_id?: string | null;
           updated_at?: string;
@@ -284,6 +319,7 @@ export type Database = {
           email?: string;
           full_name?: string;
           id?: string;
+          is_active?: boolean;
           role?: Database["public"]["Enums"]["user_role"];
           startup_id?: string | null;
           updated_at?: string;
@@ -455,6 +491,7 @@ export type Database = {
       };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       ist_month: { Args: { ts: string }; Returns: string };
+      overage_rate: { Args: { p_month: string }; Returns: number };
       refund_booking_credits: {
         Args: {
           p_booking: Omit<

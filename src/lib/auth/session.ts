@@ -24,6 +24,7 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
 export async function requireProfile(): Promise<Profile> {
   const profile = await getProfile();
   if (!profile) redirect("/login?error=no-profile");
+  if (!profile.is_active) redirect("/login?error=inactive");
   return profile;
 }
 

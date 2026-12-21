@@ -1,0 +1,121 @@
+"use client";
+
+import { useFormAction } from "@/hooks/use-form-action";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { saveSpace } from "@/lib/actions/spaces";
+import type { SaveState } from "@/lib/actions/startups";
+import { APPROVAL_CATEGORIES, CAPACITY_RULE, CATEGORY_LABEL, LONG_TERM_CATEGORIES } from "@/lib/domain";
+import type { Enums, Tables } from "@/types/database.types";
+import { Button } from "@/components/ui/button";
+import { Input, Label, Select } from "@/components/ui/input";
+
+type Category = Enums<"space_category">;
+
+export function SpaceForm({ space }: { space?: Tables<"spaces"> }) {
+  const [state, onSubmit, pending] = useFormAction<SaveState>(saveSpace, { ok: null });
+  const [category, setCategory] = useState<Category>(space?.category ?? "MEETING_ROOM");
+  const [requiresApproval, setRequiresApproval] = useState(space?.requires_approval ?? false);
+  const longTerm = LONG_TERM_CATEGORIES.includes(category);
+  const rule = CAPACITY_RULE[category];
+
+  useEffect(() => {
+    if (state.ok === true) toast.success(state.message);
+    else if (state.ok === false) toast.error(state.message);
+  }, [state]);
+
+  return (
+    <form onSubmit={onSubmit} className="flex flex-col gap-4">
+      {space && <input type="hidden" name="id" value={space.id} />}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5 sm:col-span-2">
+          <Label htmlFor="name">Name</Label>
+          <Input id="name" name="name" required defaultValue={space?.name} placeholder="e.g. Cabin C3, Meeting Room B" />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="category">Type</Label>
+          <Select
+            id="category"
+            name="category"
+            value={category}
+            disabled={Boolean(space)}
+            onChange={(e) => {
+              const c = e.target.value as Category;
+              setCategory(c);
+              setRequiresApproval(APPROVAL_CATEGORIES.includes(c));
+            }}
+          >
+            <optgroup label="Bookable by the hour">
+              {(Object.keys(CATEGORY_LABEL) as Category[])
+                .filter((c) => !LONG_TERM_CATEGORIES.includes(c))
+                .map((c) => (
+                  <option key={c} value={c}>
+                    {CATEGORY_LABEL[c]}
+                  </option>
+                ))}
+            </optgroup>
+            <optgroup label="Allocated to a startup">
+              {LONG_TERM_CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {CATEGORY_LABEL[c]}
+                </option>
+              ))}
+            </optgroup>
+          </Select>
+          {space && <input type="hidden" name="category" value={category} />}
+          {space && <span className="text-xs text-muted-foreground">Type can&apos;t change once a space exists.</span>}
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="capacity">Seats</Label>
+          <Input
+            id="capacity"
+            name="capacity"
+            type="number"
+            required
+            min={rule?.min ?? 1}
+            max={rule?.max}
+            defaultValue={space?.capacity}
+          />
+          {rule && <span className="text-xs text-muted-foreground">{rule.min}–{rule.max} seats for this type.</span>}
+        </div>
+        {!longTerm && (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="hourlyCreditCost">Credits per hour</Label>
+            <Input
+              id="hourlyCreditCost"
+              name="hourlyCreditCost"
+              type="number"
+              min={0}
+              step="0.5"
+              required
+              defaultValue={space?.hourly_credit_cost ?? 1}
+            />
+          </div>
+        )}
+      </div>
+      <div className="flex flex-col gap-2.5">
+        {!longTerm && (
+          <label className="flex items-center gap-2.5 text-sm">
+            <input
+              type="checkbox"
+              name="requiresApproval"
+              checked={requiresApproval}
+              onChange={(e) => setRequiresApproval(e.target.checked)}
+              className="size-4 accent-primary"
+            />
+            Bookings need admin approval
+          </label>
+        )}
+        <label className="flex items-center gap-2.5 text-sm">
+          <input type="checkbox" name="isActive" defaultChecked={space?.is_active ?? true} className="size-4 accent-primary" />
+          Open for use (untick to close it for maintenance)
+        </label>
+      </div>
+      <div className="flex justify-end">
+        <Button type="submit" disabled={pending}>
+          {pending ? "Saving…" : space ? "Save changes" : "Add space"}
+        </Button>
+      </div>
+    </form>
+  );
+}

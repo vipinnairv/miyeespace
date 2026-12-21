@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { useFormAction } from "@/hooks/use-form-action";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AlertTriangle, CheckCircle2, Mic, Projector, Speaker } from "lucide-react";
 import { createBooking, type BookingFormState } from "@/lib/actions/bookings";
@@ -31,7 +32,7 @@ export function BookingPanel({ space, date, busy, nowMinutes, balance, role }: P
   const [start, setStart] = useState<number | null>(null);
   const [duration, setDuration] = useState(60);
   const formRef = useRef<HTMLFormElement>(null);
-  const [state, action, pending] = useActionState<BookingFormState, FormData>(createBooking, { ok: null });
+  const [state, onSubmit, pending] = useFormAction<BookingFormState>(createBooking, { ok: null });
 
   // Reset selection when the day changes.
   useEffect(() => setStart(null), [date]);
@@ -126,7 +127,7 @@ export function BookingPanel({ space, date, busy, nowMinutes, balance, role }: P
             <CardDescription>{space.name}</CardDescription>
           </CardHeader>
           <CardContent>
-            <form ref={formRef} action={action} className="flex flex-col gap-4">
+            <form ref={formRef} onSubmit={onSubmit} className="flex flex-col gap-4">
               <input type="hidden" name="spaceId" value={space.id} />
               <input type="hidden" name="date" value={date} />
               <input type="hidden" name="start" value={start === null ? "" : minutesToHHMM(start)} />

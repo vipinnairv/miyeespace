@@ -1,13 +1,14 @@
 "use client";
 
-import { useActionState } from "react";
+import { useFormAction } from "@/hooks/use-form-action";
+
 import { MailCheck } from "lucide-react";
 import { sendMagicLink, type LoginState } from "@/lib/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 
 export function LoginForm({ next }: { next: string }) {
-  const [state, action, pending] = useActionState<LoginState, FormData>(sendMagicLink, { status: "idle" });
+  const [state, onSubmit, pending] = useFormAction<LoginState>(sendMagicLink, { status: "idle" });
 
   if (state.status === "sent") {
     return (
@@ -25,7 +26,7 @@ export function LoginForm({ next }: { next: string }) {
   }
 
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form onSubmit={onSubmit} className="flex flex-col gap-4">
       <input type="hidden" name="next" value={next} />
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="email">Work email</Label>

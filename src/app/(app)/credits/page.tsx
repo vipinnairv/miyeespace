@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileText } from "lucide-react";
 import { requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { getCreditSnapshot } from "@/lib/queries";
@@ -63,6 +63,11 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
         }
         actions={
           <div className="flex items-center gap-2">
+            <Button variant="outline" asChild>
+              <Link href={`/statements/${startup.id}/${monthParam(month)}`}>
+                <FileText /> Statement
+              </Link>
+            </Button>
             <Button variant="outline" size="icon" asChild aria-label="Previous month">
               <Link href={`/credits?month=${monthParam(prev)}`}>
                 <ChevronLeft />

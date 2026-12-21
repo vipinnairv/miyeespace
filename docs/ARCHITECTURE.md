@@ -14,11 +14,9 @@
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 1 | Login, app shell, dashboards, spaces + availability + booking, bookings list/cancel, founder credit ledger, admin approvals | Done |
-| 2 | Team management, admin startups & space inventory, cabin allocation, billing statements + CSV export | Next |
+| 2 | Team management, admin startups & space inventory, cabin allocation, overage rate, billing statements + CSV export | Done |
 
 ## Folder structure
-
-Items marked *(Phase 2)* are planned but not built yet.
 
 ```
 miyeespace/
@@ -26,10 +24,12 @@ miyeespace/
 │   ├── config.jsonc                         # local stack config (Supabase CLI)
 │   ├── migrations/
 │   │   ├── 20261221000000_init_schema.sql   # schema, conflict constraint, credit engine, RLS
-│   │   └── 20261222000000_booking_time_columns.sql  # starts_at / ends_at for querying
+│   │   ├── 20261222000000_booking_time_columns.sql  # starts_at / ends_at for querying
+│   │   └── 20261223000000_team_and_billing.sql      # users.is_active, billing_rates
 │   └── seed.sql                             # 5 on-demand spaces
 ├── scripts/
-│   └── seed-demo.mjs                        # local demo admin, startups, founders, members
+│   ├── seed-demo.mjs                        # local demo admin, startups, founders, members
+│   └── create-admin.mjs                     # first admin on any project
 ├── docs/ARCHITECTURE.md
 ├── src/
 │   ├── proxy.ts                             # Next 16 "proxy" (was middleware.ts): session refresh + auth redirect
@@ -38,6 +38,8 @@ miyeespace/
 │   │   ├── globals.css                      # theme tokens: white / amber / cyberblue
 │   │   ├── (auth)/login/                    # magic-link sign-in (invite-only)
 │   │   ├── auth/callback/route.ts           # magic-link exchange
+│   │   ├── api/billing/export/route.ts      # admin CSV export
+│   │   ├── (print)/statements/[startupId]/[month]/  # B&W statement (admin or own founder)
 │   │   └── (app)/                           # signed-in shell: sidebar + topbar + credit meter
 │   │       ├── layout.tsx
 │   │       ├── dashboard/page.tsx           # role-aware (startup vs admin)
@@ -45,26 +47,31 @@ miyeespace/
 │   │       ├── spaces/[spaceId]/page.tsx    # day availability + booking panel
 │   │       ├── bookings/page.tsx            # upcoming / past, cancel
 │   │       ├── credits/page.tsx             # FOUNDER: monthly ledger
-│   │       ├── team/                        # (Phase 2) FOUNDER: manage members
+│   │       ├── team/page.tsx                # FOUNDER: add / turn off members
 │   │       └── admin/
 │   │           ├── layout.tsx               # ADMIN guard
 │   │           ├── approvals/page.tsx       # pending queue with AV flags
-│   │           ├── startups/  spaces/       # (Phase 2)
-│   │           └── billing/                 # (Phase 2) B&W statements, no GST, CSV export
+│   │           ├── startups/                # list, new, [startupId] (details, cabin, people)
+│   │           ├── spaces/                  # inventory, new, [spaceId]
+│   │           └── billing/page.tsx         # month overview, overage rate
 │   ├── components/
 │   │   ├── ui/                              # shadcn/ui primitives (button, card, badge, input, table)
 │   │   ├── layout/                          # brand, app-nav, page-header
 │   │   ├── spaces/                          # space-card, date-nav, booking-panel
 │   │   ├── bookings/                        # status-badge, av-flags, cancel + review actions
-│   │   └── credits/                         # credit-meter, stat-card
+│   │   ├── credits/                         # credit-meter, stat-card
+│   │   ├── team/  startups/  billing/       # people table + forms, startup form, rate form, month nav
 │   ├── lib/
 │   │   ├── supabase/                        # browser, server and proxy clients
 │   │   ├── auth/session.ts                  # getProfile(), requireRole()
-│   │   ├── actions/                         # server actions: auth, bookings (wrap the RPCs)
+│   │   ├── supabase/admin.ts                # service-role client (server-only, after role checks)
+│   │   ├── actions/                         # server actions: auth, bookings, team, startups, spaces, billing
+│   │   ├── billing.ts                       # statements, month totals, INR formatting
 │   │   ├── queries.ts                       # credit snapshot, pending count
 │   │   ├── domain.ts                        # labels, statuses, booking hours
 │   │   ├── errors.ts                        # 23P01 → "That slot was just taken", etc.
 │   │   └── utils.ts                         # cn(), IST date/time helpers, credit formatting
+│   ├── hooks/use-form-action.ts             # form actions that keep input on error
 │   └── types/database.types.ts              # generated from the schema
 ├── .env.example
 ├── components.json  next.config.ts  postcss.config.mjs  tsconfig.json  package.json
@@ -84,6 +91,12 @@ miyeespace/
   their slot and credits, and a rejection refunds the credits.
 - **Long-term spaces** (workstations, cubicles, cabins) are allocated via `startups.cabin_assigned`
   and can't be booked by the hour (`spaces.is_bookable` is generated from the category).
+- **People:** nobody is deleted, because bookings reference them. `users.is_active = false` turns access off:
+  RLS helpers return no role, booking inserts are refused and the app shows an explanation at sign-in.
+  Founders manage MEMBERs of their own startup; admins manage everyone.
+- **Billing:** `billing_rates` holds INR per overage credit by start month, and `overage_rate(month)` picks the one in force,
+  so editing a rate never changes past statements. Statements include only confirmed overage bookings
+  (`v_overage_billable`), have no tax lines, and are marked provisional until the month ends.
 - **Booking hours:** 08:00–21:00 IST in 30-minute slots, up to 90 days ahead (`src/lib/domain.ts`).
 - **RLS:** startups see only their own bookings and ledger. The availability calendar reads
   `v_space_busy_slots`, which shows times only, with no names or purposes.

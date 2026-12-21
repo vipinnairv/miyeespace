@@ -8,6 +8,10 @@ export function friendlyError(error: Pick<PostgrestError, "code" | "message"> | 
       return "That slot was just taken. Pick another time.";
     case "42501":
       return error.message.includes("admin") ? "Only IIMA Ventures admins can do that." : error.message;
+    case "23505":
+      if (error.message.includes("cabin_assigned")) return "That space is already allocated to another startup.";
+      if (error.message.includes("billing_rates")) return "A rate already starts that month. Edit it instead.";
+      return "That name or email is already in use.";
     case "23514":
     case "P0002":
       return error.message.charAt(0).toUpperCase() + error.message.slice(1);
