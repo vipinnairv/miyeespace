@@ -17,7 +17,7 @@ const startups = [
 ];
 
 const people = [
-  { email: "facility@iimaventures.test", full_name: "Facility Admin", role: "ADMIN", startup: null },
+  { email: "facility@miyeespace.test", full_name: "Facility Admin", role: "ADMIN", startup: null },
   { email: "founder@krishikosh.test", full_name: "Ananya Mehta", role: "FOUNDER", startup: "Krishi Kosh Agritech" },
   { email: "member@krishikosh.test", full_name: "Rohan Desai", role: "MEMBER", startup: "Krishi Kosh Agritech" },
   { email: "founder@sutrahealth.test", full_name: "Kavya Iyer", role: "FOUNDER", startup: "Sutra Health Labs" },

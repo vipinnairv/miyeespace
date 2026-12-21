@@ -41,7 +41,7 @@ export function AddPersonForm(props: Props) {
               <Select id="role" name="role" defaultValue={props.fixedStartupId ? "MEMBER" : "FOUNDER"}>
                 <option value="FOUNDER">Founder</option>
                 <option value="MEMBER">Member</option>
-                {!props.fixedStartupId && <option value="ADMIN">IIMA Ventures admin</option>}
+                {!props.fixedStartupId && <option value="ADMIN">MiyeeSpace admin</option>}
               </Select>
             </div>
             {props.fixedStartupId ? (

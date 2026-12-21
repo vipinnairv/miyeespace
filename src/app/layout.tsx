@@ -3,8 +3,8 @@ import { Toaster } from "sonner";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "IIMA Ventures Spaces", template: "%s · IIMA Ventures Spaces" },
-  description: "Workspace booking and incubation credits for IIMA Ventures (CIIE Initiatives) startups.",
+  title: { default: "MiyeeSpace", template: "%s · MiyeeSpace" },
+  description: "Workspace booking and incubation credits for MiyeeSpace startups.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

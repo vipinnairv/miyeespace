@@ -25,14 +25,14 @@ Everything below happens in the browser. Nothing to install.
 1. In the Cloudflare dashboard: **Workers & Pages → Create → Import a repository**. Connect GitHub and pick
    `vipinnairv/miyeespace`, branch `main`.
 2. Settings on the import screen:
-   - **Project / Worker name:** `iima-ventures-spaces` (must match `name` in `wrangler.jsonc`)
+   - **Project / Worker name:** `miyeespace` (must match `name` in `wrangler.jsonc`)
    - **Build command:** `npx opennextjs-cloudflare build`
    - **Deploy command:** `npx opennextjs-cloudflare deploy`
    - **Build variables:**
      - `NEXT_PUBLIC_SUPABASE_URL` = the Project URL
      - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = the publishable (anon) key
 3. Deploy. When it finishes, Cloudflare shows the address, e.g.
-   `https://iima-ventures-spaces.<your-account>.workers.dev`.
+   `https://miyeespace.<your-account>.workers.dev`.
 4. In the Worker: **Settings → Variables and Secrets → Add**:
    - `SUPABASE_SERVICE_ROLE_KEY`, type **Secret**, value = the secret (service_role) key.
    - Also add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` as plain text with the same values as above.

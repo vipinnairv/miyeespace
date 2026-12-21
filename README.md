@@ -1,6 +1,6 @@
-# IIMA Ventures Spaces
+# MiyeeSpace
 
-Workspace booking and incubation-credit management for IIMA Ventures (CIIE Initiatives) startups.
+Workspace booking and incubation-credit management for MiyeeSpace startups.
 Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · shadcn/ui · Supabase.
 
 ## Run it locally
@@ -30,7 +30,7 @@ Open http://127.0.0.1:3000 and sign in with a demo email:
 
 | Email | Role |
 | --- | --- |
-| facility@iimaventures.test | Admin |
+| facility@miyeespace.test | Admin |
 | founder@krishikosh.test | Founder (Launchpad) |
 | member@krishikosh.test | Member |
 | founder@sutrahealth.test | Founder (Drawing Board) |

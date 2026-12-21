@@ -1,4 +1,4 @@
-// Create the first IIMA Ventures admin on any Supabase project (local or hosted).
+// Create the first MiyeeSpace admin on any Supabase project (local or hosted).
 // Usage: node --env-file=.env.local scripts/create-admin.mjs admin@example.com "Full Name"
 // After this, the admin signs in at /login and adds startups and people from the app.
 import { createClient } from "@supabase/supabase-js";
