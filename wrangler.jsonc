@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "iima-ventures-spaces",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": { "enabled": true }
+  // No R2 cache or image binding: every page is rendered per user and nothing is cached.
+  // NEXT_PUBLIC_* variables are read at build time; SUPABASE_SERVICE_ROLE_KEY is a runtime secret.
+}

@@ -41,31 +41,14 @@ Magic-link emails land in Mailpit at http://127.0.0.1:54324.
 
 ## Deploy (live link)
 
-1. Create a project at supabase.com. Then link it and push the schema:
+The website runs on **Cloudflare Workers** and the database and sign-in on **Supabase**, both with free plans.
+Step-by-step, browser-only instructions: [docs/DEPLOY.md](docs/DEPLOY.md).
 
-   ```bash
-   npx supabase link --project-ref <your-project-ref>
-   ```
+To try the Cloudflare build locally (uses `.dev.vars` for `SUPABASE_SERVICE_ROLE_KEY`):
 
-   ```bash
-   npx supabase db push
-   ```
-
-   Load the 5 starter spaces by running `supabase/seed.sql` in the dashboard's SQL editor.
-2. In Supabase → Authentication → URL Configuration, set **Site URL** to your app URL and add
-   `https://<your-app>/auth/callback` to **Redirect URLs**.
-3. Import the GitHub repo into Vercel (Next.js is detected) and set the three variables from `.env.example`
-   (Supabase → Project Settings → API).
-4. Create the first admin (put the hosted project's URL and service-role key in `.env.local` first):
-
-   ```bash
-   node --env-file=.env.local scripts/create-admin.mjs you@iimaventures.org "Your Name"
-   ```
-
-   That admin then signs in and adds startups, founders and spaces from the app.
-
-Hosted Supabase sends sign-in emails through a small shared mailer with tight hourly limits; connect your own SMTP
-(Authentication → Emails) before inviting a whole cohort.
+```bash
+npm run cf:preview
+```
 
 ## Useful commands
 
