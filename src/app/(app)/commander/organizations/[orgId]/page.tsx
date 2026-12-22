@@ -14,6 +14,7 @@ import { CopyLink } from "@/components/orgs/copy-link";
 import { OrgCoreForm } from "@/components/orgs/org-core-form";
 import { OrgSettingsForm } from "@/components/orgs/org-settings-form";
 import { AddPersonForm } from "@/components/team/add-person-form";
+import { PersonPasswordButton } from "@/components/team/person-password-button";
 
 export const metadata: Metadata = { title: "Organisation" };
 
@@ -80,7 +81,10 @@ export default async function CommanderOrgPage({
                 <span>
                   <span className="font-semibold">{a.full_name}</span> · {a.email}
                 </span>
-                <Badge variant={a.is_active ? "default" : "muted"}>{a.is_active ? ROLE_LABEL[a.role] : "access off"}</Badge>
+                <span className="flex items-center gap-2">
+                  {a.is_active && <PersonPasswordButton userId={a.id} name={a.full_name} />}
+                  <Badge variant={a.is_active ? "default" : "muted"}>{a.is_active ? ROLE_LABEL[a.role] : "access off"}</Badge>
+                </span>
               </li>
             ))}
             {!admins?.length && <li className="px-4 py-3 text-sm text-muted-foreground">No admins yet.</li>}

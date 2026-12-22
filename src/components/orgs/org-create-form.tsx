@@ -111,8 +111,21 @@ export function OrgCreateForm({ prefill, origin }: { prefill: OrgPrefill; origin
           <Label htmlFor="adminEmail">Email *</Label>
           <Input id="adminEmail" name="adminEmail" type="email" required defaultValue={prefill.adminEmail} />
         </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="adminPassword">First password</Label>
+          <Input
+            id="adminPassword"
+            name="adminPassword"
+            type="password"
+            minLength={8}
+            maxLength={72}
+            autoComplete="new-password"
+            placeholder="At least 8 characters"
+          />
+        </div>
         <p className="text-xs text-muted-foreground sm:col-span-2">
-          They sign in at the link above with this email. They can then add rooms, startups, staff and more admins.
+          They sign in at the link above with this email and password, and can change it under My account. Share the
+          password with them privately. Leave it blank to have them use an email sign-in link instead.
         </p>
       </fieldset>
 

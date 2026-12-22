@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getProfile } from "@/lib/auth/session";
 import { grantAccess } from "@/lib/accounts";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { friendlyError } from "@/lib/errors";
 import type { ActionResult } from "@/lib/actions/bookings";
 
@@ -87,5 +88,47 @@ export async function setPersonActive(userId: string, active: boolean): Promise<
   return {
     ok: true,
     message: active ? `${data[0]!.full_name} can sign in again.` : `${data[0]!.full_name} no longer has access.`,
+  };
+}
+
+/**
+ * Set a new password for someone, so nobody depends on password-reset emails.
+ *  - The Commander: anyone except another Commander.
+ *  - Organisation admins: anyone in their organisation.
+ *  - Founders: members of their own startup.
+ * Your own password is changed under My account.
+ */
+export async function setPersonPassword(userId: string, password: string): Promise<ActionResult> {
+  const caller = await getProfile();
+  if (!caller?.is_active || !["SUPER_ADMIN", "ADMIN", "FOUNDER"].includes(caller.role)) {
+    return { ok: false, message: "You can't set passwords." };
+  }
+  if (!z.uuid().safeParse(userId).success) return { ok: false, message: "Unknown person." };
+  if (userId === caller.id) return { ok: false, message: "Change your own password under My account." };
+  if (password.length < 8) return { ok: false, message: "Use at least 8 characters." };
+  if (password.length > 72) return { ok: false, message: "Use at most 72 characters." };
+
+  const admin = createAdminClient();
+  const { data: target } = await admin
+    .from("users")
+    .select("full_name, role, org_id, startup_id")
+    .eq("id", userId)
+    .maybeSingle();
+  const allowed =
+    !!target &&
+    target.role !== "SUPER_ADMIN" &&
+    (caller.role === "SUPER_ADMIN" ||
+      (caller.role === "ADMIN" && !!caller.org_id && target.org_id === caller.org_id) ||
+      (caller.role === "FOUNDER" && !!caller.startup_id && target.startup_id === caller.startup_id && target.role === "MEMBER"));
+  if (!target || !allowed) return { ok: false, message: "You can only set passwords for people in your own team." };
+
+  const { error } = await admin.auth.admin.updateUserById(userId, { password });
+  if (error) {
+    if (error.code === "weak_password") return { ok: false, message: "That password is too easy to guess. Try a longer one." };
+    return { ok: false, message: "Couldn't save the password. Try again." };
+  }
+  return {
+    ok: true,
+    message: `New password set for ${target.full_name}. Share it with them privately; they can change it under My account.`,
   };
 }

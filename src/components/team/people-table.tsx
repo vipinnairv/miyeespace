@@ -3,6 +3,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ROLE_LABEL } from "@/lib/domain";
 import type { Tables } from "@/types/database.types";
 import { PersonAccessButton } from "./person-access-button";
+import { PersonPasswordButton } from "./person-password-button";
 
 type Person = Pick<Tables<"users">, "id" | "full_name" | "email" | "role" | "is_active">;
 
@@ -33,7 +34,12 @@ export function PeopleTable({ people, canManage }: { people: Person[]; canManage
               {p.is_active ? <Badge variant="success">Active</Badge> : <Badge variant="muted">Access off</Badge>}
             </TableCell>
             <TableCell className="text-right">
-              {canManage(p) && <PersonAccessButton userId={p.id} active={p.is_active} />}
+              {canManage(p) && (
+                <div className="flex flex-wrap items-center justify-end gap-1">
+                  {p.is_active && <PersonPasswordButton userId={p.id} name={p.full_name} />}
+                  <PersonAccessButton userId={p.id} active={p.is_active} />
+                </div>
+              )}
             </TableCell>
           </TableRow>
         ))}

@@ -35,6 +35,10 @@ const createSchema = z.object({
   contactPhone: optionalText(20),
   adminName: z.string().trim().min(2, "Enter the admin's full name.").max(120),
   adminEmail: z.email("Enter the admin's email.").transform((e) => e.trim().toLowerCase()),
+  adminPassword: z
+    .string()
+    .transform((v) => v || null)
+    .pipe(z.string().min(8, "The first password needs at least 8 characters.").max(72, "Use at most 72 characters.").nullable()),
   starterRooms: z.boolean(),
   enquiryId: z
     .string()
@@ -61,6 +65,7 @@ export async function createOrganization(_prev: SaveState, formData: FormData): 
     contactPhone: s("contactPhone"),
     adminName: s("adminName"),
     adminEmail: s("adminEmail"),
+    adminPassword: s("adminPassword"),
     starterRooms: formData.get("starterRooms") === "on",
     enquiryId: s("enquiryId"),
   });
@@ -89,6 +94,7 @@ export async function createOrganization(_prev: SaveState, formData: FormData): 
     role: "ADMIN",
     orgId: org.id,
     startupId: null,
+    password: v.adminPassword,
   });
   if (!access.ok) {
     await admin.from("organizations").delete().eq("id", org.id); // all-or-nothing
