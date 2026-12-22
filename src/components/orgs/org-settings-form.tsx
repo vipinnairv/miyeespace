@@ -131,17 +131,27 @@ export function OrgSettingsForm({ org, asCommander = false }: { org: Tables<"org
           </Field>
         ))}
         <p className="text-xs text-muted-foreground sm:col-span-3">
-          Default for new startups in each tier. Existing startups keep their own number (edit them on the Startups page).
+          Used only for startups with no seats allotted (e.g. virtual incubatees). Startups renting seats get free
+          credits from their property&apos;s rule under Properties &amp; pricing.
         </p>
       </fieldset>
 
       <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-3 text-sm font-bold uppercase tracking-wide text-muted-foreground">Statements</legend>
+        <legend className="mb-3 text-sm font-bold uppercase tracking-wide text-muted-foreground">Statements and invoices</legend>
         <Field id="gstRate" label="GST rate (%)" hint="0 = GST-exempt: statements show no tax lines.">
           <Input id="gstRate" name="gstRate" type="number" min={0} max={28} step="0.01" defaultValue={Number(org.gst_rate)} />
         </Field>
         <Field id="gstin" label="GSTIN" hint="Printed on statements when GST applies.">
           <Input id="gstin" name="gstin" maxLength={15} defaultValue={org.gstin ?? ""} />
+        </Field>
+        <Field id="invoicePrefix" label="Invoice number prefix" hint="Issued invoices are numbered PREFIX/2026-27/0001.">
+          <Input id="invoicePrefix" name="invoicePrefix" maxLength={12} required pattern="[A-Za-z0-9\-]{1,12}" defaultValue={org.invoice_prefix} />
+        </Field>
+        <Field id="paymentTermsDays" label="Payment due after (days)" hint="Due date = invoice date + these days.">
+          <Input id="paymentTermsDays" name="paymentTermsDays" type="number" min={0} max={90} required defaultValue={org.payment_terms_days} />
+        </Field>
+        <Field id="stateS" label="Your state" hint="e.g. Gujarat (24). Invoices to the same state split GST into CGST + SGST; others get IGST.">
+          <Input id="stateS" name="state" maxLength={60} defaultValue={org.state ?? ""} />
         </Field>
       </fieldset>
 

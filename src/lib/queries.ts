@@ -12,7 +12,7 @@ export type CreditSnapshot = {
 
 /**
  * This month's free-credit position. Allowances are posted lazily on the
- * month's first booking, so before then we show the tier allowance as pending.
+ * month's first booking, so before then we show what will be allocated.
  */
 export async function getCreditSnapshot(
   startup: Tables<"startups">,
@@ -37,7 +37,12 @@ export async function getCreditSnapshot(
   // Same rule as ensure_monthly_allocation: the contract must overlap the month.
   const monthEnd = addDays(addMonths(month, 1), -1);
   const inContract = month <= startup.contract_end && monthEnd >= startup.contract_start;
-  const allocated = inContract ? Number(startup.monthly_credits) : 0;
+  let allocated = 0;
+  if (inContract) {
+    // Same rule as the database: seats allotted that month, else the fallback.
+    const { data: credits } = await supabase.rpc("startup_month_credits", { p_startup_id: startup.id, p_month: month });
+    allocated = Number(credits ?? startup.monthly_credits);
+  }
   return { month, allocated, used: 0, balance: allocated };
 }
 

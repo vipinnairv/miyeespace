@@ -48,6 +48,14 @@ type Row = {
   contractStart: string;
   contractEnd: string;
   credits: number | null;
+  billing: {
+    tenant_code: string | null;
+    legal_name: string | null;
+    billing_address: string | null;
+    gstin: string | null;
+    state: string | null;
+    billing_email: string | null;
+  };
 };
 
 /**
@@ -82,6 +90,7 @@ export async function importStartups(_prev: ImportState, formData: FormData): Pr
   const rows: Row[] = [];
   const seenEmails = new Set<string>();
   const seenNames = new Set<string>();
+  const seenCodes = new Set<string>();
   table.slice(1).forEach((r, i) => {
     const line = i + 2;
     const startup = cell(r, "startup_name");
@@ -106,8 +115,24 @@ export async function importStartups(_prev: ImportState, formData: FormData): Pr
     const contractStart = start && start !== "invalid" ? start : today;
     const contractEnd = end && end !== "invalid" ? end : defaultEnd;
     if (contractEnd < contractStart) problems.push("contract end is before its start");
+    const opt = (name: string) => cell(r, name) || null;
+    const gstin = opt("gstin")?.toUpperCase() ?? null;
+    if (gstin && !/^[0-9A-Z]{15}$/.test(gstin)) problems.push("GSTIN should be 15 letters and digits");
+    const billingEmail = opt("billing_email")?.toLowerCase() ?? null;
+    if (billingEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(billingEmail)) problems.push("billing email is not valid");
+    const tenantCode = opt("tenant_code");
+    if (tenantCode && seenCodes.has(tenantCode.toLowerCase())) problems.push("tenant code repeats an earlier row");
+    if (tenantCode) seenCodes.add(tenantCode.toLowerCase());
+    const billing = {
+      tenant_code: tenantCode,
+      legal_name: opt("legal_name"),
+      billing_address: opt("billing_address"),
+      gstin,
+      state: opt("state"),
+      billing_email: billingEmail,
+    };
     if (problems.length) errors.push(`Row ${line} (${startup || "no name"}): ${problems.join("; ")}.`);
-    else rows.push({ line, startup, tier: TIERS[tierRaw]!, founderName, founderEmail, contractStart, contractEnd, credits });
+    else rows.push({ line, startup, tier: TIERS[tierRaw]!, founderName, founderEmail, contractStart, contractEnd, credits, billing });
   });
   if (errors.length) {
     return { ok: false, message: `Nothing was imported. Fix ${errors.length} row(s) and upload again.`, errors };
@@ -126,6 +151,7 @@ export async function importStartups(_prev: ImportState, formData: FormData): Pr
         monthly_credits: row.credits as unknown as number,
         contract_start: row.contractStart,
         contract_end: row.contractEnd,
+        ...row.billing,
       })
       .select("id")
       .single();

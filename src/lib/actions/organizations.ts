@@ -153,6 +153,9 @@ const settingsSchema = z.object({
   creditsDrawingBoard: z.coerce.number().min(0).max(100000),
   creditsLaunchpad: z.coerce.number().min(0).max(100000),
   creditsLiftoff: z.coerce.number().min(0).max(100000),
+  invoicePrefix: z.string().trim().regex(/^[A-Za-z0-9-]{1,12}$/, "Invoice prefix: up to 12 letters, digits or dashes."),
+  paymentTermsDays: z.coerce.number().int().min(0, "Payment terms can't be negative.").max(90, "Payment terms: 90 days at most."),
+  state: optionalText(60),
 });
 
 /**
@@ -182,6 +185,9 @@ export async function saveOrganizationSettings(_prev: SaveState, formData: FormD
     creditsDrawingBoard: s("creditsDrawingBoard"),
     creditsLaunchpad: s("creditsLaunchpad"),
     creditsLiftoff: s("creditsLiftoff"),
+    invoicePrefix: s("invoicePrefix") || "INV",
+    paymentTermsDays: s("paymentTermsDays") || 4,
+    state: s("state"),
   });
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Check the form." };
   const v = parsed.data;
@@ -201,6 +207,9 @@ export async function saveOrganizationSettings(_prev: SaveState, formData: FormD
     credits_drawing_board: v.creditsDrawingBoard,
     credits_launchpad: v.creditsLaunchpad,
     credits_liftoff: v.creditsLiftoff,
+    invoice_prefix: v.invoicePrefix,
+    payment_terms_days: v.paymentTermsDays,
+    state: v.state,
   };
 
   // Logo: uploaded with the service role after the permission check above.

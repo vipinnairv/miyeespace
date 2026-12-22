@@ -5,37 +5,36 @@ import { formatINR, getMonthBilling } from "@/lib/billing";
 import { formatCredits, formatMonth } from "@/lib/utils";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StatCard } from "@/components/credits/stat-card";
 import { MonthNav, parseMonthParam } from "@/components/billing/month-nav";
-import { RateForm } from "@/components/billing/rate-form";
 
 export const metadata: Metadata = { title: "Billing" };
 
 export default async function BillingPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
   const month = parseMonthParam((await searchParams).month);
-  const { rate, startups } = await getMonthBilling(month);
+  const { startups } = await getMonthBilling(month);
   const totalCredits = startups.reduce((s, r) => s + r.overageCredits, 0);
-  const totalAmount = rate === null ? null : startups.reduce((s, r) => s + (r.amount ?? 0), 0);
+  const totalAmount = startups.reduce((s, r) => s + r.amount, 0);
   const ym = month.slice(0, 7);
 
   return (
     <>
       <PageHeader
-        title="Billing"
-        description="Overage beyond free credits, by startup. Confirmed bookings only."
+        title="Meeting room usage"
+        description="Use beyond each startup's free credits, priced at the credit value of the property booked. Confirmed bookings only."
         actions={<MonthNav basePath="/admin/billing" month={month} />}
       />
 
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard label="Startups billed" value={startups.length} hint={formatMonth(month)} />
-        <StatCard label="Overage credits" value={formatCredits(totalCredits)} />
+        <StatCard label="Credits beyond free" value={formatCredits(totalCredits)} />
         <StatCard
           label="Amount due"
-          value={totalAmount === null ? "Set a rate" : formatINR(totalAmount)}
-          tone={totalAmount === null ? "accent" : "primary"}
-          hint={rate === null ? "No overage rate for this month" : `at ${formatINR(rate)} per credit`}
+          value={formatINR(totalAmount)}
+          tone="primary"
+          hint="at each property's credit value"
         />
       </div>
 
@@ -43,12 +42,15 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         <CardHeader className="flex-row flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col gap-1">
             <CardTitle>Statements</CardTitle>
-            <CardDescription>Black-and-white statements. GST is added only if you set a GST rate in Settings &amp; branding.</CardDescription>
+            <CardDescription>
+              Black-and-white statements. To bill these amounts, generate a usage invoice on the{" "}
+              <Link href={`/admin/invoices?month=${ym}`} className="font-semibold text-primary hover:underline">Invoices</Link> page.
+            </CardDescription>
           </div>
           {startups.length > 0 && (
             <Button asChild variant="outline">
               <a href={`/api/billing/export?month=${ym}`} download>
-                <Download /> Export CSV
+                <Download /> Export Excel
               </a>
             </Button>
           )}
@@ -59,7 +61,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
               <TableRow>
                 <TableHead>Startup</TableHead>
                 <TableHead className="text-right">Bookings</TableHead>
-                <TableHead className="text-right">Overage credits</TableHead>
+                <TableHead className="text-right">Credits beyond free</TableHead>
                 <TableHead className="text-right">Amount</TableHead>
                 <TableHead className="w-0" />
               </TableRow>
@@ -71,7 +73,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
                   <TableCell className="text-right tabular-nums">{s.bookings}</TableCell>
                   <TableCell className="text-right tabular-nums">{formatCredits(s.overageCredits)}</TableCell>
                   <TableCell className="text-right font-semibold tabular-nums">
-                    {s.amount === null ? "—" : formatINR(s.amount)}
+                    {formatINR(s.amount)}
                   </TableCell>
                   <TableCell>
                     <Button asChild variant="ghost" size="sm">
@@ -89,18 +91,6 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         )}
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Overage rate</CardTitle>
-          <CardDescription>
-            The price of one credit beyond the free allowance. A rate applies from its start month until a newer one
-            replaces it, so past statements keep the rate they were billed at.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <RateForm month={month} current={rate} />
-        </CardContent>
-      </Card>
     </>
   );
 }

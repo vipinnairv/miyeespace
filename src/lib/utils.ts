@@ -79,3 +79,15 @@ export function formatCredits(n: number): string {
 export function creditsLabel(n: number): string {
   return `${formatCredits(n)} ${Number(n) === 1 ? "credit" : "credits"}`;
 }
+
+const istDateFmt = new Intl.DateTimeFormat("en-GB", { timeZone: IST, day: "2-digit", month: "2-digit", year: "numeric" });
+const istTimeFmt = new Intl.DateTimeFormat("en-GB", { timeZone: IST, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+/** ISO timestamp → "08-12-2026" in IST (the dd-mm-yyyy Excel files use). */
+export const istDate = (iso: string) => istDateFmt.format(new Date(iso)).replace(/\//g, "-");
+/** ISO timestamp → "14:30" in IST. */
+export const istTime = (iso: string) => istTimeFmt.format(new Date(iso));
+/** "2026-12-08" → "08-12-2026" */
+export const ddmmyyyy = (date: string) => `${date.slice(8, 10)}-${date.slice(5, 7)}-${date.slice(0, 4)}`;
+/** Hours between two ISO timestamps, to 2 decimals. */
+export const hoursBetween = (a: string, b: string) =>
+  Math.round(((new Date(b).getTime() - new Date(a).getTime()) / 3_600_000) * 100) / 100;

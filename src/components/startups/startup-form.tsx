@@ -7,7 +7,7 @@ import { saveStartup, type SaveState } from "@/lib/actions/startups";
 import { TIER_LABEL } from "@/lib/domain";
 import type { Enums, Tables } from "@/types/database.types";
 import { Button } from "@/components/ui/button";
-import { Input, Label, Select } from "@/components/ui/input";
+import { Input, Label, Select, Textarea } from "@/components/ui/input";
 
 type Props = {
   startup?: Tables<"startups">;
@@ -42,8 +42,18 @@ export function StartupForm({ startup, cabins, tierDefaults }: Props) {
             ))}
           </Select>
         </div>
+        <label className="flex items-start gap-2.5 text-sm sm:col-span-2">
+          <input type="checkbox" name="creditsAuto" defaultChecked={startup?.credits_auto ?? true} className="mt-0.5 size-4 accent-primary" />
+          <span>
+            <span className="font-semibold">Free credits follow allotted seats</span>
+            <span className="block text-xs text-muted-foreground">
+              Uses each property&apos;s rule (e.g. 2 hours per seat). The number below applies only while no seats are
+              allotted, or always if you untick this.
+            </span>
+          </span>
+        </label>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="monthlyCredits">Monthly free credits</Label>
+          <Label htmlFor="monthlyCredits">Monthly free credits (fallback)</Label>
           <Input
             id="monthlyCredits"
             name="monthlyCredits"
@@ -76,6 +86,33 @@ export function StartupForm({ startup, cabins, tierDefaults }: Props) {
           <span className="text-xs text-muted-foreground">Workstations, cubicles and cabins not allocated to another startup.</span>
         </div>
       </div>
+      <fieldset className="grid gap-4 rounded-md border p-4 sm:grid-cols-2">
+        <legend className="px-1 text-sm font-bold">Billing details (for invoices)</legend>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="tenantCode">Tenant code</Label>
+          <Input id="tenantCode" name="tenantCode" maxLength={30} defaultValue={startup?.tenant_code ?? ""} placeholder="e.g. AMD147" />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="legalName">Company legal name</Label>
+          <Input id="legalName" name="legalName" maxLength={200} defaultValue={startup?.legal_name ?? ""} placeholder="e.g. Krishikosh Agritech Private Limited" />
+        </div>
+        <div className="flex flex-col gap-1.5 sm:col-span-2">
+          <Label htmlFor="billingAddress">Bill-to address</Label>
+          <Textarea id="billingAddress" name="billingAddress" maxLength={500} defaultValue={startup?.billing_address ?? ""} />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="gstin">GSTIN</Label>
+          <Input id="gstin" name="gstin" maxLength={15} defaultValue={startup?.gstin ?? ""} placeholder="Optional" />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="state">State (place of supply)</Label>
+          <Input id="state" name="state" maxLength={60} defaultValue={startup?.state ?? ""} placeholder="e.g. Gujarat (24)" />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="billingEmail">Billing email</Label>
+          <Input id="billingEmail" name="billingEmail" type="email" defaultValue={startup?.billing_email ?? ""} placeholder="accounts@startup.in" />
+        </div>
+      </fieldset>
       <div className="flex justify-end">
         <Button type="submit" disabled={pending}>
           {pending ? "Saving…" : startup ? "Save changes" : "Create startup"}

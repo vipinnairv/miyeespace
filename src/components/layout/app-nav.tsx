@@ -3,7 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Building,
   Building2,
+  CalendarDays,
+  FileText,
+  KeyRound,
   CalendarCheck,
   ClipboardCheck,
   Coins,
@@ -36,9 +40,11 @@ const NAV: NavItem[] = [
   // Everyone in an organisation
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ["ADMIN", "STAFF", "FOUNDER", "MEMBER"] },
   { href: "/spaces", label: "Book a space", icon: MapPin, roles: ["ADMIN", "STAFF", "FOUNDER", "MEMBER"] },
+  { href: "/calendar", label: "Booking calendar", icon: CalendarDays, roles: ["ADMIN", "STAFF", "FOUNDER", "MEMBER"] },
   { href: "/bookings", label: "My bookings", icon: CalendarCheck, roles: ["STAFF", "FOUNDER", "MEMBER"] },
   // Startup side
   { href: "/credits", label: "Credit ledger", icon: Coins, roles: ["FOUNDER"] },
+  { href: "/invoices", label: "Invoices", icon: FileText, roles: ["FOUNDER"] },
   { href: "/team", label: "Team", icon: Users, roles: ["FOUNDER"] },
   // Organisation admin side
   { href: "/admin/approvals", label: "Approvals", icon: ClipboardCheck, roles: ["ADMIN"], badgeKey: "pending" },
@@ -47,8 +53,12 @@ const NAV: NavItem[] = [
   { href: "/admin/join-requests", label: "Join requests", icon: UserPlus, roles: ["ADMIN"], badgeKey: "joins" },
   { href: "/admin/people", label: "People & access", icon: Users, roles: ["ADMIN"] },
   { href: "/admin/spaces", label: "Space inventory", icon: Warehouse, roles: ["ADMIN"] },
-  { href: "/admin/billing", label: "Billing", icon: Receipt, roles: ["ADMIN"] },
+  { href: "/admin/properties", label: "Properties & pricing", icon: Building, roles: ["ADMIN"] },
+  { href: "/admin/invoices", label: "Invoices", icon: FileText, roles: ["ADMIN"] },
+  { href: "/admin/billing", label: "Room usage", icon: Receipt, roles: ["ADMIN"] },
   { href: "/admin/settings", label: "Settings & branding", icon: Settings, roles: ["ADMIN"] },
+  // Everyone
+  { href: "/account", label: "My account", icon: KeyRound, roles: ["SUPER_ADMIN", "ADMIN", "STAFF", "FOUNDER", "MEMBER"] },
 ];
 
 export function AppNav({

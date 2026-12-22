@@ -26,9 +26,9 @@ export default async function StatementPage({ params }: { params: Promise<Params
   if (!s) notFound();
   const org = profile.organization;
   const gstRate = Number(org?.gst_rate ?? 0);
-  const subtotal = s.lines.length === 0 ? 0 : s.totalAmount;
-  const gst = subtotal === null || gstRate === 0 ? 0 : Math.round(subtotal * gstRate) / 100;
-  const total = subtotal === null ? null : Math.round((subtotal + gst) * 100) / 100;
+  const subtotal = s.totalAmount;
+  const gst = gstRate === 0 ? 0 : Math.round(subtotal * gstRate) / 100;
+  const total = Math.round((subtotal + gst) * 100) / 100;
   const orgAddress = [org?.address, org?.city].filter(Boolean).join(", ");
   const periodEnd = addDays(addMonths(month, 1), -1);
   const backHref = profile.role === "ADMIN" ? `/admin/billing?month=${ym}` : `/credits?month=${ym}`;
@@ -100,7 +100,7 @@ export default async function StatementPage({ params }: { params: Promise<Params
         </section>
 
         <section className="mt-8">
-          <h2 className="mb-2 text-xs font-bold uppercase">Overage charges</h2>
+          <h2 className="mb-2 text-xs font-bold uppercase">Use beyond free credits</h2>
           {s.lines.length > 0 ? (
             <table className="w-full border-collapse tabular-nums">
               <thead>
@@ -110,7 +110,8 @@ export default async function StatementPage({ params }: { params: Promise<Params
                   <th className="py-2 pr-2 font-bold">Time</th>
                   <th className="py-2 pr-2 text-right font-bold">Hours</th>
                   <th className="py-2 pr-2 text-right font-bold">Credits</th>
-                  <th className="py-2 pr-2 text-right font-bold">Overage</th>
+                  <th className="py-2 pr-2 text-right font-bold">Billed</th>
+                  <th className="py-2 pr-2 text-right font-bold">Rate</th>
                   <th className="py-2 text-right font-bold">Amount</th>
                 </tr>
               </thead>
@@ -125,19 +126,17 @@ export default async function StatementPage({ params }: { params: Promise<Params
                     <td className="py-2 pr-2 text-right">{formatCredits(l.hours)}</td>
                     <td className="py-2 pr-2 text-right">{formatCredits(l.creditsUsed)}</td>
                     <td className="py-2 pr-2 text-right">{formatCredits(l.overageCredits)}</td>
-                    <td className="py-2 text-right">{l.amount === null ? "—" : formatINR(l.amount)}</td>
+                    <td className="py-2 pr-2 text-right">{formatINR(l.rate)}</td>
+                    <td className="py-2 text-right">{formatINR(l.amount)}</td>
                   </tr>
                 ))}
               </tbody>
               <tfoot>
                 <tr className="border-t-2 border-black">
-                  <td colSpan={5} className="py-3 pr-2 text-right">
-                    {s.rate === null ? "Rate not yet set" : `${formatCredits(s.totalOverageCredits)} credits × ${formatINR(s.rate)}`}
-                  </td>
+                  <td colSpan={5} className="py-3 pr-2 text-right">Total beyond free credits</td>
                   <td className="py-3 pr-2 text-right font-bold">{formatCredits(s.totalOverageCredits)}</td>
-                  <td className="py-3 text-right text-base font-bold">
-                    {s.totalAmount === null ? "—" : formatINR(s.totalAmount)}
-                  </td>
+                  <td />
+                  <td className="py-3 text-right text-base font-bold">{formatINR(s.totalAmount)}</td>
                 </tr>
               </tfoot>
             </table>
@@ -147,7 +146,7 @@ export default async function StatementPage({ params }: { params: Promise<Params
         </section>
 
         <section className="mt-8 flex flex-col items-end gap-2">
-          {gstRate > 0 && subtotal !== null && (
+          {gstRate > 0 && (
             <dl className="w-72 text-sm tabular-nums">
               <div className="flex justify-between">
                 <dt>Subtotal</dt>
@@ -164,7 +163,7 @@ export default async function StatementPage({ params }: { params: Promise<Params
               <span>Total payable</span>
             </div>
             <div className="text-right text-2xl font-bold tabular-nums">
-              {total === null ? "To be confirmed" : formatINR(total)}
+              {formatINR(total)}
             </div>
           </div>
         </section>

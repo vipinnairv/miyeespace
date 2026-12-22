@@ -12,7 +12,8 @@ export type StatementLine = {
   hours: number;
   creditsUsed: number;
   overageCredits: number;
-  amount: number | null; // null until a rate is set
+  rate: number; // ₹ per credit at the space's property when booked
+  amount: number;
 };
 
 export type Statement = {
@@ -20,29 +21,21 @@ export type Statement = {
   startup: Tables<"startups">;
   month: string; // YYYY-MM-01
   provisional: boolean; // month not over yet
-  rate: number | null; // INR per overage credit
   credits: CreditSnapshot;
   lines: StatementLine[];
   totalOverageCredits: number;
-  totalAmount: number | null;
+  totalAmount: number;
 };
 
-const round2 = (n: number) => Math.round(n * 100) / 100;
+export const round2 = (n: number) => Math.round(n * 100) / 100;
 
 export function statementNumber(startupId: string, month: string) {
   return `MS-${month.slice(0, 4)}${month.slice(5, 7)}-${startupId.slice(0, 6).toUpperCase()}`;
 }
 
-export async function getOverageRate(month: string): Promise<number | null> {
-  const supabase = await createClient();
-  const { data } = await supabase.rpc("overage_rate", { p_month: month });
-  return data === null || data === undefined ? null : Number(data);
-}
-
-function toLine(row: Tables<"v_overage_billable">, rate: number | null): StatementLine {
+export function toLine(row: Tables<"v_overage_billable">): StatementLine {
   const startsAt = row.starts_at ?? "";
   const endsAt = row.ends_at ?? "";
-  const overage = Number(row.overage_credits ?? 0);
   return {
     bookingId: row.booking_id ?? "",
     spaceName: row.space_name ?? "",
@@ -50,8 +43,9 @@ function toLine(row: Tables<"v_overage_billable">, rate: number | null): Stateme
     endsAt,
     hours: round2((new Date(endsAt).getTime() - new Date(startsAt).getTime()) / 3_600_000),
     creditsUsed: Number(row.credits_used ?? 0),
-    overageCredits: overage,
-    amount: rate === null ? null : round2(overage * rate),
+    overageCredits: Number(row.overage_credits ?? 0),
+    rate: Number(row.rate_per_credit ?? 0),
+    amount: Number(row.overage_amount ?? 0),
   };
 }
 
@@ -61,8 +55,7 @@ export async function getStatement(startupId: string, month: string): Promise<St
   const { data: startup } = await supabase.from("startups").select("*").eq("id", startupId).maybeSingle();
   if (!startup) return null;
 
-  const [rate, credits, { data: rows }] = await Promise.all([
-    getOverageRate(month),
+  const [credits, { data: rows }] = await Promise.all([
     getCreditSnapshot(startup, month),
     supabase
       .from("v_overage_billable")
@@ -72,18 +65,16 @@ export async function getStatement(startupId: string, month: string): Promise<St
       .order("starts_at"),
   ]);
 
-  const lines = (rows ?? []).map((r) => toLine(r, rate));
-  const totalOverageCredits = round2(lines.reduce((s, l) => s + l.overageCredits, 0));
+  const lines = (rows ?? []).map(toLine);
   return {
     number: statementNumber(startupId, month),
     startup,
     month,
     provisional: month >= monthStartIST(),
-    rate,
     credits,
     lines,
-    totalOverageCredits,
-    totalAmount: rate === null ? null : round2(lines.reduce((s, l) => s + (l.amount ?? 0), 0)),
+    totalOverageCredits: round2(lines.reduce((s, l) => s + l.overageCredits, 0)),
+    totalAmount: round2(lines.reduce((s, l) => s + l.amount, 0)),
   };
 }
 
@@ -92,19 +83,21 @@ export type MonthBillingRow = {
   startupName: string;
   bookings: number;
   overageCredits: number;
-  amount: number | null;
+  amount: number;
 };
 
-/** Admin overview: overage per startup for a month, plus the line items (for CSV). */
+/** Admin overview: use beyond free credits per startup for a month, plus the line items. */
 export async function getMonthBilling(month: string) {
   const supabase = await createClient();
-  const [rate, { data: rows }] = await Promise.all([
-    getOverageRate(month),
-    supabase.from("v_overage_billable").select("*").eq("period_month", month).order("startup_name").order("starts_at"),
-  ]);
+  const { data: rows } = await supabase
+    .from("v_overage_billable")
+    .select("*")
+    .eq("period_month", month)
+    .order("startup_name")
+    .order("starts_at");
 
   const byStartup = new Map<string, MonthBillingRow>();
-  const items = (rows ?? []).map((r) => ({ row: r, line: toLine(r, rate) }));
+  const items = (rows ?? []).map((r) => ({ row: r, line: toLine(r) }));
   for (const { row, line } of items) {
     const key = row.startup_id ?? "";
     const entry = byStartup.get(key) ?? {
@@ -112,16 +105,27 @@ export async function getMonthBilling(month: string) {
       startupName: row.startup_name ?? "",
       bookings: 0,
       overageCredits: 0,
-      amount: rate === null ? null : 0,
+      amount: 0,
     };
     entry.bookings += 1;
     entry.overageCredits = round2(entry.overageCredits + line.overageCredits);
-    if (entry.amount !== null) entry.amount = round2(entry.amount + (line.amount ?? 0));
+    entry.amount = round2(entry.amount + line.amount);
     byStartup.set(key, entry);
   }
-  return { rate, startups: [...byStartup.values()], items };
+  return { startups: [...byStartup.values()], items };
 }
 
 export function formatINR(n: number): string {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2 }).format(n);
+}
+
+/** ₹ without paise when whole: 154000 → "₹1,54,000". */
+export function formatRupees(n: number): string {
+  const whole = Number.isInteger(Math.round(n * 100) / 100);
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    minimumFractionDigits: whole ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(n);
 }

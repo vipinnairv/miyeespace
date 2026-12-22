@@ -10,9 +10,11 @@ export function friendlyError(error: Pick<PostgrestError, "code" | "message"> | 
       return error.message.includes("admin") ? "Only admins can do that." : error.message;
     case "23505":
       if (error.message.includes("cabin_assigned")) return "That space is already allocated to another startup.";
-      if (error.message.includes("billing_rates")) return "A rate already starts that month. Edit it instead.";
       if (error.message.includes("organizations_slug")) return "That link name is already taken. Try another.";
       if (error.message.includes("_org_name")) return "That name is already used in your organisation.";
+      if (error.message.includes("tenant_code")) return "Another startup already has that tenant code.";
+      if (error.message.includes("seat_plans_property_name")) return "This property already has a plan with that name.";
+      if (error.message.includes("invoices_one_per_month")) return "That startup already has an invoice of this type for the month.";
       return "That name or email is already in use.";
     case "23514":
     case "P0002":

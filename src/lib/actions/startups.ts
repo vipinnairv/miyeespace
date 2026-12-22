@@ -10,6 +10,13 @@ import type { ActionResult } from "@/lib/actions/bookings";
 
 export type SaveState = ActionResult | { ok: null };
 
+const text = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .transform((v) => v || null);
+
 const startupSchema = z
   .object({
     id: z.uuid().optional(),
@@ -26,6 +33,23 @@ const startupSchema = z
       .string()
       .transform((v) => v || null)
       .pipe(z.uuid().nullable()),
+    creditsAuto: z.boolean(),
+    tenantCode: text(30),
+    legalName: text(200),
+    billingAddress: text(500),
+    gstin: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .transform((v) => v || null)
+      .pipe(z.string().regex(/^[0-9A-Z]{15}$/, "A GSTIN has 15 letters and digits.").nullable()),
+    state: text(60),
+    billingEmail: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .transform((v) => v || null)
+      .pipe(z.email("Enter a valid billing email.").nullable()),
   })
   .refine((v) => v.contractEnd >= v.contractStart, {
     message: "Contract end must be on or after the start.",
@@ -45,6 +69,13 @@ export async function saveStartup(_prev: SaveState, formData: FormData): Promise
     contractStart: formData.get("contractStart"),
     contractEnd: formData.get("contractEnd"),
     cabinAssigned: String(formData.get("cabinAssigned") ?? ""),
+    creditsAuto: formData.get("creditsAuto") === "on",
+    tenantCode: String(formData.get("tenantCode") ?? ""),
+    legalName: String(formData.get("legalName") ?? ""),
+    billingAddress: String(formData.get("billingAddress") ?? ""),
+    gstin: String(formData.get("gstin") ?? ""),
+    state: String(formData.get("state") ?? ""),
+    billingEmail: String(formData.get("billingEmail") ?? ""),
   });
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Check the form." };
   const v = parsed.data;
@@ -63,6 +94,13 @@ export async function saveStartup(_prev: SaveState, formData: FormData): Promise
     contract_start: v.contractStart,
     contract_end: v.contractEnd,
     cabin_assigned: v.cabinAssigned,
+    credits_auto: v.creditsAuto,
+    tenant_code: v.tenantCode,
+    legal_name: v.legalName,
+    billing_address: v.billingAddress,
+    gstin: v.gstin,
+    state: v.state,
+    billing_email: v.billingEmail,
   };
 
   if (v.id) {

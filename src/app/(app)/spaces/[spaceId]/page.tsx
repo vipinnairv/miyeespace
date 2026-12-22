@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Clock, ShieldCheck, Users, Zap } from "lucide-react";
+import { ArrowLeft, Clock, MapPin, ShieldCheck, Users, Zap } from "lucide-react";
+import { formatRupees } from "@/lib/billing";
 import { requireProfile } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { getCreditSnapshot } from "@/lib/queries";
@@ -29,7 +30,7 @@ export default async function SpaceDetailPage({
   const supabase = await createClient();
   const { data: space } = await supabase
     .from("spaces")
-    .select("*")
+    .select("*, property:properties(name, credit_value)")
     .eq("id", spaceId)
     .eq("is_bookable", true)
     .maybeSingle();
@@ -38,8 +39,10 @@ export default async function SpaceDetailPage({
   const dayStart = istToISO(date, "00:00");
   const dayEnd = istToISO(addDays(date, 1), "00:00");
   const isAdmin = profile.role === "ADMIN";
+  const orgSide = isAdmin || profile.role === "STAFF";
+  const creditValue = Number(space.property?.credit_value ?? 0);
 
-  const [{ data: slots }, snapshot, { data: adminDay }] = await Promise.all([
+  const [{ data: slots }, snapshot, { data: adminDay }, { data: startups }] = await Promise.all([
     supabase
       .from("v_space_busy_slots")
       .select("starts_at, ends_at, status")
@@ -50,12 +53,15 @@ export default async function SpaceDetailPage({
     isAdmin
       ? supabase
           .from("bookings")
-          .select("id, starts_at, ends_at, status, purpose, startup:startups(name), user:users!bookings_user_id_fkey(full_name)")
+          .select("id, starts_at, ends_at, status, purpose, external_name, startup:startups(name), user:users!bookings_user_id_fkey(full_name)")
           .eq("space_id", space.id)
           .in("status", ["AUTO_APPROVED", "PENDING_APPROVAL", "APPROVED"])
           .lt("starts_at", dayEnd)
           .gt("ends_at", dayStart)
           .order("starts_at")
+      : { data: null },
+    orgSide
+      ? supabase.from("startups").select("id, name").lte("contract_start", date).gte("contract_end", date).order("name")
       : { data: null },
   ]);
 
@@ -80,12 +86,17 @@ export default async function SpaceDetailPage({
               {CATEGORY_LABEL[space.category]}
             </span>
             <h1 className="text-xl font-bold tracking-tight">{space.name}</h1>
+            {space.description && <p className="text-sm text-muted-foreground">{space.description}</p>}
             <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
                 <Users className="size-4" /> Up to {space.capacity}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Clock className="size-4" /> {creditsLabel(space.hourly_credit_cost)} / hour
+                <Clock className="size-4" /> {creditsLabel(space.hourly_credit_cost)} / hour ·{" "}
+                {formatRupees(Number(space.hourly_credit_cost) * creditValue)}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="size-4" /> {[space.location, space.property?.name].filter(Boolean).join(" · ")}
               </span>
               {space.requires_approval ? (
                 <Badge variant="accent">
@@ -102,6 +113,27 @@ export default async function SpaceDetailPage({
         </div>
       </div>
 
+      {space.photo_urls.length > 0 && (
+        <div className="flex gap-3 overflow-x-auto pb-1">
+          {space.photo_urls.map((url, i) => (
+            // eslint-disable-next-line @next/next/no-img-element -- user-uploaded photo
+            <img key={url} src={url} alt={`${space.name} photo ${i + 1}`} className="h-44 w-auto shrink-0 rounded-lg border object-cover" />
+          ))}
+        </div>
+      )}
+      {(space.full_day_price !== null || space.half_day_price !== null || space.external_hourly_rate !== null) && (
+        <p className="text-sm text-muted-foreground">
+          {[
+            space.full_day_price !== null && `Full day ${formatRupees(Number(space.full_day_price))}`,
+            space.half_day_price !== null && `Half day ${formatRupees(Number(space.half_day_price))}`,
+            space.external_hourly_rate !== null &&
+              `Outside parties ${formatRupees(Number(space.external_hourly_rate))}/hour${space.external_min_hours ? ` (min ${space.external_min_hours} hours)` : ""}`,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      )}
+
       {!space.is_active && (
         <p className="rounded-md bg-accent-soft px-4 py-3 text-sm text-accent-foreground">
           This space is temporarily closed for bookings.
@@ -114,7 +146,11 @@ export default async function SpaceDetailPage({
           name: space.name,
           hourlyCreditCost: Number(space.hourly_credit_cost),
           requiresApproval: space.requires_approval,
+          creditValue,
+          externalHourlyRate: space.external_hourly_rate === null ? null : Number(space.external_hourly_rate),
+          externalMinHours: space.external_min_hours === null ? null : Number(space.external_min_hours),
         }}
+        startups={startups ?? []}
         date={date}
         busy={busy}
         nowMinutes={date === today ? nowMinutesIST() : null}
@@ -137,7 +173,8 @@ export default async function SpaceDetailPage({
                         {formatTime(b.starts_at)} – {formatTime(b.ends_at)}
                       </span>
                       <span className="text-muted-foreground">
-                        {b.startup?.name} · {b.user?.full_name} · {b.purpose}
+                        {b.external_name ? `${b.external_name} (outside)` : (b.startup?.name ?? "Organisation team")} ·{" "}
+                        {b.user?.full_name} · {b.purpose}
                       </span>
                     </div>
                     <StatusBadge status={b.status} />

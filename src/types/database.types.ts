@@ -23,45 +23,67 @@ export type Database = {
   };
   public: {
     Tables: {
-      billing_rates: {
+      allotments: {
         Row: {
           created_at: string;
-          effective_from: string;
+          end_date: string | null;
           id: string;
-          inr_per_credit: number;
+          monthly_price: number;
+          note: string | null;
           org_id: string;
-          set_by: string | null;
+          quantity: number;
+          seat_plan_id: string;
+          start_date: string;
+          startup_id: string;
+          updated_at: string;
         };
         ComputedFields: never;
         Insert: {
           created_at?: string;
-          effective_from: string;
+          end_date?: string | null;
           id?: string;
-          inr_per_credit: number;
+          monthly_price: number;
+          note?: string | null;
           org_id: string;
-          set_by?: string | null;
+          quantity?: number;
+          seat_plan_id: string;
+          start_date: string;
+          startup_id: string;
+          updated_at?: string;
         };
         Update: {
           created_at?: string;
-          effective_from?: string;
+          end_date?: string | null;
           id?: string;
-          inr_per_credit?: number;
+          monthly_price?: number;
+          note?: string | null;
           org_id?: string;
-          set_by?: string | null;
+          quantity?: number;
+          seat_plan_id?: string;
+          start_date?: string;
+          startup_id?: string;
+          updated_at?: string;
         };
         Relationships: [
           {
-            foreignKeyName: "billing_rates_org_id_fkey";
+            foreignKeyName: "allotments_org_id_fkey";
             columns: ["org_id"];
             isOneToOne: false;
             referencedRelation: "organizations";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "billing_rates_set_by_fkey";
-            columns: ["set_by"];
+            foreignKeyName: "allotments_seat_plan_id_fkey";
+            columns: ["seat_plan_id"];
             isOneToOne: false;
-            referencedRelation: "users";
+            referencedRelation: "seat_plans";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "allotments_startup_id_fkey";
+            columns: ["startup_id"];
+            isOneToOne: false;
+            referencedRelation: "startups";
             referencedColumns: ["id"];
           },
         ];
@@ -69,16 +91,19 @@ export type Database = {
       bookings: {
         Row: {
           admin_note: string | null;
+          amount: number;
           av_requirements: NonNullable<Json>;
           created_at: string;
           credits_used: number;
           during: unknown;
           ends_at: string;
+          external_name: string | null;
           id: string;
           is_overage: boolean;
           org_id: string;
           overage_credits: number;
           purpose: string;
+          rate_per_credit: number;
           reviewed_at: string | null;
           reviewed_by: string | null;
           space_id: string;
@@ -91,16 +116,19 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           admin_note?: string | null;
+          amount?: number;
           av_requirements?: NonNullable<Json>;
           created_at?: string;
           credits_used?: number;
           during: unknown;
           ends_at?: never;
+          external_name?: string | null;
           id?: string;
           is_overage?: never;
           org_id: string;
           overage_credits?: number;
           purpose: string;
+          rate_per_credit?: number;
           reviewed_at?: string | null;
           reviewed_by?: string | null;
           space_id: string;
@@ -112,16 +140,19 @@ export type Database = {
         };
         Update: {
           admin_note?: string | null;
+          amount?: number;
           av_requirements?: NonNullable<Json>;
           created_at?: string;
           credits_used?: number;
           during?: unknown;
           ends_at?: never;
+          external_name?: string | null;
           id?: string;
           is_overage?: never;
           org_id?: string;
           overage_credits?: number;
           purpose?: string;
+          rate_per_credit?: number;
           reviewed_at?: string | null;
           reviewed_by?: string | null;
           space_id?: string;
@@ -217,6 +248,13 @@ export type Database = {
             referencedColumns: ["booking_id"];
           },
           {
+            foreignKeyName: "credit_ledger_booking_id_fkey";
+            columns: ["booking_id"];
+            isOneToOne: false;
+            referencedRelation: "v_space_busy_slots";
+            referencedColumns: ["id"];
+          },
+          {
             foreignKeyName: "credit_ledger_startup_id_fkey";
             columns: ["startup_id"];
             isOneToOne: false;
@@ -287,6 +325,140 @@ export type Database = {
             columns: ["organization_id"];
             isOneToOne: false;
             referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      invoice_counters: {
+        Row: {
+          fy: string;
+          last_no: number;
+          org_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          fy: string;
+          last_no?: number;
+          org_id: string;
+        };
+        Update: {
+          fy?: string;
+          last_no?: number;
+          org_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "invoice_counters_org_id_fkey";
+            columns: ["org_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      invoices: {
+        Row: {
+          bill_to_address: string | null;
+          bill_to_gstin: string | null;
+          bill_to_name: string;
+          cgst: number;
+          created_at: string;
+          created_by: string | null;
+          due_date: string;
+          id: string;
+          igst: number;
+          invoice_date: string;
+          invoice_no: string | null;
+          invoice_type: string;
+          issued_at: string | null;
+          lines: NonNullable<Json>;
+          net_amount: number;
+          notes: string | null;
+          org_id: string;
+          place_of_supply: string | null;
+          service_month: string;
+          sgst: number;
+          startup_id: string;
+          status: string;
+          tenant_code: string | null;
+          total: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          bill_to_address?: string | null;
+          bill_to_gstin?: string | null;
+          bill_to_name: string;
+          cgst?: number;
+          created_at?: string;
+          created_by?: string | null;
+          due_date: string;
+          id?: string;
+          igst?: number;
+          invoice_date: string;
+          invoice_no?: string | null;
+          invoice_type: string;
+          issued_at?: string | null;
+          lines?: NonNullable<Json>;
+          net_amount?: number;
+          notes?: string | null;
+          org_id: string;
+          place_of_supply?: string | null;
+          service_month: string;
+          sgst?: number;
+          startup_id: string;
+          status?: string;
+          tenant_code?: string | null;
+          total?: number;
+          updated_at?: string;
+        };
+        Update: {
+          bill_to_address?: string | null;
+          bill_to_gstin?: string | null;
+          bill_to_name?: string;
+          cgst?: number;
+          created_at?: string;
+          created_by?: string | null;
+          due_date?: string;
+          id?: string;
+          igst?: number;
+          invoice_date?: string;
+          invoice_no?: string | null;
+          invoice_type?: string;
+          issued_at?: string | null;
+          lines?: NonNullable<Json>;
+          net_amount?: number;
+          notes?: string | null;
+          org_id?: string;
+          place_of_supply?: string | null;
+          service_month?: string;
+          sgst?: number;
+          startup_id?: string;
+          status?: string;
+          tenant_code?: string | null;
+          total?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "invoices_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "invoices_org_id_fkey";
+            columns: ["org_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "invoices_startup_id_fkey";
+            columns: ["startup_id"];
+            isOneToOne: false;
+            referencedRelation: "startups";
             referencedColumns: ["id"];
           },
         ];
@@ -379,12 +551,15 @@ export type Database = {
           gst_rate: number;
           gstin: string | null;
           id: string;
+          invoice_prefix: string;
           is_active: boolean;
           login_message: string | null;
           logo_url: string | null;
           name: string;
           org_type: string;
+          payment_terms_days: number;
           slug: string;
+          state: string | null;
           tagline: string | null;
           updated_at: string;
           website: string | null;
@@ -403,12 +578,15 @@ export type Database = {
           gst_rate?: number;
           gstin?: string | null;
           id?: string;
+          invoice_prefix?: string;
           is_active?: boolean;
           login_message?: string | null;
           logo_url?: string | null;
           name: string;
           org_type?: string;
+          payment_terms_days?: number;
           slug: string;
+          state?: string | null;
           tagline?: string | null;
           updated_at?: string;
           website?: string | null;
@@ -426,29 +604,143 @@ export type Database = {
           gst_rate?: number;
           gstin?: string | null;
           id?: string;
+          invoice_prefix?: string;
           is_active?: boolean;
           login_message?: string | null;
           logo_url?: string | null;
           name?: string;
           org_type?: string;
+          payment_terms_days?: number;
           slug?: string;
+          state?: string | null;
           tagline?: string | null;
           updated_at?: string;
           website?: string | null;
         };
         Relationships: [];
       };
+      properties: {
+        Row: {
+          address: string | null;
+          created_at: string;
+          credit_bands: NonNullable<Json>;
+          credit_rule: string;
+          credit_value: number;
+          credits_per_seat: number;
+          id: string;
+          is_active: boolean;
+          name: string;
+          org_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          address?: string | null;
+          created_at?: string;
+          credit_bands?: NonNullable<Json>;
+          credit_rule?: string;
+          credit_value?: number;
+          credits_per_seat?: number;
+          id?: string;
+          is_active?: boolean;
+          name: string;
+          org_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          address?: string | null;
+          created_at?: string;
+          credit_bands?: NonNullable<Json>;
+          credit_rule?: string;
+          credit_value?: number;
+          credits_per_seat?: number;
+          id?: string;
+          is_active?: boolean;
+          name?: string;
+          org_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "properties_org_id_fkey";
+            columns: ["org_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      seat_plans: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_active: boolean;
+          monthly_price: number;
+          name: string;
+          org_id: string;
+          property_id: string;
+          seats: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          monthly_price: number;
+          name: string;
+          org_id: string;
+          property_id: string;
+          seats: number;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          monthly_price?: number;
+          name?: string;
+          org_id?: string;
+          property_id?: string;
+          seats?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "seat_plans_org_id_fkey";
+            columns: ["org_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "seat_plans_property_id_fkey";
+            columns: ["property_id"];
+            isOneToOne: false;
+            referencedRelation: "properties";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       spaces: {
         Row: {
           capacity: number;
           category: Database["public"]["Enums"]["space_category"];
           created_at: string;
+          description: string | null;
+          external_hourly_rate: number | null;
+          external_min_hours: number | null;
+          full_day_price: number | null;
+          half_day_price: number | null;
           hourly_credit_cost: number;
           id: string;
           is_active: boolean;
           is_bookable: boolean | null;
+          location: string | null;
           name: string;
           org_id: string;
+          photo_urls: string[];
+          property_id: string;
           requires_approval: boolean;
           updated_at: string;
         };
@@ -457,12 +749,20 @@ export type Database = {
           capacity: number;
           category: Database["public"]["Enums"]["space_category"];
           created_at?: string;
+          description?: string | null;
+          external_hourly_rate?: number | null;
+          external_min_hours?: number | null;
+          full_day_price?: number | null;
+          half_day_price?: number | null;
           hourly_credit_cost?: number;
           id?: string;
           is_active?: boolean;
           is_bookable?: never;
+          location?: string | null;
           name: string;
           org_id: string;
+          photo_urls?: string[];
+          property_id: string;
           requires_approval?: boolean;
           updated_at?: string;
         };
@@ -470,12 +770,20 @@ export type Database = {
           capacity?: number;
           category?: Database["public"]["Enums"]["space_category"];
           created_at?: string;
+          description?: string | null;
+          external_hourly_rate?: number | null;
+          external_min_hours?: number | null;
+          full_day_price?: number | null;
+          half_day_price?: number | null;
           hourly_credit_cost?: number;
           id?: string;
           is_active?: boolean;
           is_bookable?: never;
+          location?: string | null;
           name?: string;
           org_id?: string;
+          photo_urls?: string[];
+          property_id?: string;
           requires_approval?: boolean;
           updated_at?: string;
         };
@@ -487,43 +795,71 @@ export type Database = {
             referencedRelation: "organizations";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "spaces_property_id_fkey";
+            columns: ["property_id"];
+            isOneToOne: false;
+            referencedRelation: "properties";
+            referencedColumns: ["id"];
+          },
         ];
       };
       startups: {
         Row: {
+          billing_address: string | null;
+          billing_email: string | null;
           cabin_assigned: string | null;
           contract_end: string;
           contract_start: string;
           created_at: string;
+          credits_auto: boolean;
+          gstin: string | null;
           id: string;
+          legal_name: string | null;
           monthly_credits: number;
           name: string;
           org_id: string;
+          state: string | null;
+          tenant_code: string | null;
           tier: Database["public"]["Enums"]["incubation_tier"];
           updated_at: string;
         };
         ComputedFields: never;
         Insert: {
+          billing_address?: string | null;
+          billing_email?: string | null;
           cabin_assigned?: string | null;
           contract_end: string;
           contract_start: string;
           created_at?: string;
+          credits_auto?: boolean;
+          gstin?: string | null;
           id?: string;
+          legal_name?: string | null;
           monthly_credits: number;
           name: string;
           org_id: string;
+          state?: string | null;
+          tenant_code?: string | null;
           tier?: Database["public"]["Enums"]["incubation_tier"];
           updated_at?: string;
         };
         Update: {
+          billing_address?: string | null;
+          billing_email?: string | null;
           cabin_assigned?: string | null;
           contract_end?: string;
           contract_start?: string;
           created_at?: string;
+          credits_auto?: boolean;
+          gstin?: string | null;
           id?: string;
+          legal_name?: string | null;
           monthly_credits?: number;
           name?: string;
           org_id?: string;
+          state?: string | null;
+          tenant_code?: string | null;
           tier?: Database["public"]["Enums"]["incubation_tier"];
           updated_at?: string;
         };
@@ -627,8 +963,10 @@ export type Database = {
           category: Database["public"]["Enums"]["space_category"];
           credits_used: number;
           ends_at: string | null;
+          overage_amount: number | null;
           overage_credits: number;
           period_month: string | null;
+          rate_per_credit: number;
           space_name: string;
           starts_at: string | null;
           startup_id: string | null;
@@ -648,6 +986,7 @@ export type Database = {
       v_space_busy_slots: {
         Row: {
           ends_at: string | null;
+          id: string;
           space_id: string;
           starts_at: string | null;
           status: Database["public"]["Enums"]["booking_status"];
@@ -655,12 +994,14 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           ends_at?: never;
+          id?: string | null;
           space_id?: string | null;
           starts_at?: never;
           status?: Database["public"]["Enums"]["booking_status"] | null;
         };
         Update: {
           ends_at?: never;
+          id?: string | null;
           space_id?: string | null;
           starts_at?: never;
           status?: Database["public"]["Enums"]["booking_status"] | null;
@@ -682,16 +1023,19 @@ export type Database = {
         Args: { p_booking_id: string; p_reason?: string };
         Returns: {
           admin_note: string | null;
+          amount: number;
           av_requirements: NonNullable<Json>;
           created_at: string;
           credits_used: number;
           during: unknown;
           ends_at: string;
+          external_name: string | null;
           id: string;
           is_overage: boolean;
           org_id: string;
           overage_credits: number;
           purpose: string;
+          rate_per_credit: number;
           reviewed_at: string | null;
           reviewed_by: string | null;
           space_id: string;
@@ -712,22 +1056,27 @@ export type Database = {
         Args: {
           p_av_requirements?: Json;
           p_end: string;
+          p_external_name?: string;
           p_purpose: string;
           p_space_id: string;
           p_start: string;
+          p_startup_id?: string;
         };
         Returns: {
           admin_note: string | null;
+          amount: number;
           av_requirements: NonNullable<Json>;
           created_at: string;
           credits_used: number;
           during: unknown;
           ends_at: string;
+          external_name: string | null;
           id: string;
           is_overage: boolean;
           org_id: string;
           overage_credits: number;
           purpose: string;
+          rate_per_credit: number;
           reviewed_at: string | null;
           reviewed_by: string | null;
           space_id: string;
@@ -757,12 +1106,57 @@ export type Database = {
       };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      issue_invoice: {
+        Args: { p_invoice_id: string };
+        Returns: {
+          bill_to_address: string | null;
+          bill_to_gstin: string | null;
+          bill_to_name: string;
+          cgst: number;
+          created_at: string;
+          created_by: string | null;
+          due_date: string;
+          id: string;
+          igst: number;
+          invoice_date: string;
+          invoice_no: string | null;
+          invoice_type: string;
+          issued_at: string | null;
+          lines: NonNullable<Json>;
+          net_amount: number;
+          notes: string | null;
+          org_id: string;
+          place_of_supply: string | null;
+          service_month: string;
+          sgst: number;
+          startup_id: string;
+          status: string;
+          tenant_code: string | null;
+          total: number;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "invoices";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       ist_month: { Args: { ts: string }; Returns: string };
       org_tier_credits: {
         Args: { p_org: string; t: Database["public"]["Enums"]["incubation_tier"] };
         Returns: number;
       };
-      overage_rate: { Args: { p_month: string }; Returns: number };
+      property_seat_credits: {
+        Args: {
+          p_property: Omit<
+            Database["public"]["Tables"]["properties"]["Row"],
+            Database["public"]["Tables"]["properties"]["ComputedFields"]
+          >;
+          p_seats: number;
+        };
+        Returns: number;
+      };
       refund_booking_credits: {
         Args: {
           p_booking: Omit<
@@ -777,16 +1171,19 @@ export type Database = {
         Args: { p_approve: boolean; p_booking_id: string; p_note?: string };
         Returns: {
           admin_note: string | null;
+          amount: number;
           av_requirements: NonNullable<Json>;
           created_at: string;
           credits_used: number;
           during: unknown;
           ends_at: string;
+          external_name: string | null;
           id: string;
           is_overage: boolean;
           org_id: string;
           overage_credits: number;
           purpose: string;
+          rate_per_credit: number;
           reviewed_at: string | null;
           reviewed_by: string | null;
           space_id: string;
@@ -803,6 +1200,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      startup_month_credits: { Args: { p_month: string; p_startup_id: string }; Returns: number };
       tier_default_credits: {
         Args: { t: Database["public"]["Enums"]["incubation_tier"] };
         Returns: number;

@@ -10,7 +10,10 @@ import { SpaceForm } from "@/components/spaces/space-form";
 export default async function EditSpacePage({ params }: { params: Promise<{ spaceId: string }> }) {
   const { spaceId } = await params;
   const supabase = await createClient();
-  const { data: space } = await supabase.from("spaces").select("*").eq("id", spaceId).maybeSingle();
+  const [{ data: space }, { data: properties }] = await Promise.all([
+    supabase.from("spaces").select("*").eq("id", spaceId).maybeSingle(),
+    supabase.from("properties").select("id, name, credit_value").order("created_at"),
+  ]);
   if (!space) notFound();
   return (
     <>
@@ -20,7 +23,7 @@ export default async function EditSpacePage({ params }: { params: Promise<{ spac
       <PageHeader title={space.name} description={CATEGORY_LABEL[space.category]} />
       <Card className="max-w-2xl">
         <CardContent className="pt-5">
-          <SpaceForm space={space} />
+          <SpaceForm space={space} properties={properties ?? []} />
         </CardContent>
       </Card>
     </>

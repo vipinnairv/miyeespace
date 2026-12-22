@@ -71,11 +71,33 @@ Without this, sign-in links send people back to the wrong place.
 Run `supabase/setup.sql` again in the SQL Editor (it rebuilds every table, so only do this while there is no real
 data), then run the SQL in step 4.2 to make yourself the Commander.
 
+## Upgrading a live site to properties, seat rent and invoices (keeps your data)
+
+If your site is already running with real startups and bookings, **don't** run `setup.sql` again (it deletes
+everything). Instead:
+
+1. In Supabase, open **SQL Editor → + New query**, paste all of `supabase/upgrade-phase4.sql` and click **Run**, once.
+   It runs as one step: if anything fails, nothing changes. It adds properties, seat plans, seat allotments, tenant
+   billing details, rupee prices on rooms and bookings, invoices and room photos. Each organisation gets one property
+   called "Main campus" (rename it later), priced at the overage rate it had set, or ₹500 a credit if none.
+2. Deploy the new code (merge into `main`; Cloudflare rebuilds on its own).
+3. Then, as the organisation admin:
+   - **Properties & pricing:** rename "Main campus", add other buildings, set ₹ per credit and the free-credit rule
+     (hours per seat, or seat bands), and add seat plans (Workstation, 6-seat cabin…) with monthly rent.
+   - **Space inventory:** put each room in its property; add photos, location, outside-party rate and day rates.
+   - **Startups:** fill in tenant code and billing details, and allot seat plans. Free meeting-room credits then follow
+     the seats automatically.
+   - **Settings & branding:** invoice prefix (for example `INV`, giving `INV/2026-27/0001`), payment terms and your state.
+   - **Invoices:** each month, *Make drafts* for seat rent and for meeting-room usage, check them, then *Issue*.
+
+Everyone can now sign in with a password. People without one use **No password yet? Email me a sign-in link** on the
+sign-in page, then set one under **My account**. Admins can also give a first password when adding a person.
+
 ## Costs and limits to know
 
 - **Cloudflare Workers free plan:** 100,000 requests a day, but only 10 ms of CPU per request. Most pages wait on the
   database (which doesn't count), but if some pages show **Error 1102**, move to the Workers Paid plan.
-  The app's compressed size is about 1.5 MiB, inside the free plan's size limit.
+  The app's compressed size is about 1.6 MiB, inside the free plan's size limit.
 - **Supabase free plan:** 500 MB database, plenty for this app. Free projects pause after about a week with no database
   activity (Supabase emails first; opening the project un-pauses it).
 - **Sign-in emails:** Supabase's built-in sender allows only a few per hour. Before inviting a whole cohort, add your
