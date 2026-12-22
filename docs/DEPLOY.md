@@ -96,6 +96,13 @@ a new one if they forget it (the Commander for organisation admins, admins for t
 members). Share passwords privately; people can change theirs under **My account**. People without one use **No password yet? Email me a sign-in link** on the
 sign-in page, then set one under **My account**. Admins can also give a first password when adding a person.
 
+## Upgrading a live site to Reports
+
+Run `supabase/upgrade-reports.sql` once in the SQL Editor **before** deploying the Reports code (it adds one optional
+column, "units in building", to seat plans; it keeps all data and is safe to run again). Then, under **Properties &
+pricing**, set **Units in building** on each seat plan (e.g. 40 workstations, 3 North Star suites) so the Occupancy
+report can show vacant units and occupancy %.
+
 ## Costs and limits to know
 
 - **Cloudflare Workers free plan:** 100,000 requests a day, but only 10 ms of CPU per request. Most pages wait on the

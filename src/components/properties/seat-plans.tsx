@@ -20,7 +20,7 @@ export function AddSeatPlanForm({ propertyId }: { propertyId: string }) {
   const formRef = useRef<HTMLFormElement>(null);
   useToastResult(state, () => formRef.current?.reset());
   return (
-    <form ref={formRef} onSubmit={onSubmit} className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end">
+    <form ref={formRef} onSubmit={onSubmit} className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr_1fr_auto] sm:items-end">
       <input type="hidden" name="propertyId" value={propertyId} />
       <label className="flex flex-col gap-1.5 text-sm font-semibold">
         Plan name
@@ -33,6 +33,10 @@ export function AddSeatPlanForm({ propertyId }: { propertyId: string }) {
       <label className="flex flex-col gap-1.5 text-sm font-semibold">
         ₹ per month
         <Input name="monthlyPrice" type="number" min={0} step="1" required placeholder="6000" />
+      </label>
+      <label className="flex flex-col gap-1.5 text-sm font-semibold" title="How many of these the building has, for occupancy reports">
+        Units in building
+        <Input name="unitsTotal" type="number" min={0} step="1" placeholder="e.g. 40" />
       </label>
       <Button type="submit" disabled={pending}>
         <Plus /> {pending ? "Adding…" : "Add plan"}
@@ -50,13 +54,14 @@ export function SeatPlanRow({ plan, allotted }: { plan: Tables<"seat_plans">; al
   if (editing) {
     return (
       <TableRow>
-        <TableCell colSpan={6}>
-          <form onSubmit={onSubmit} className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr_auto_auto] sm:items-center">
+        <TableCell colSpan={7}>
+          <form onSubmit={onSubmit} className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr_1fr_auto_auto] sm:items-center">
             <input type="hidden" name="id" value={plan.id} />
             <input type="hidden" name="propertyId" value={plan.property_id} />
             <Input name="name" aria-label="Plan name" required defaultValue={plan.name} />
             <Input name="seats" aria-label="Seats" type="number" min={1} required defaultValue={plan.seats} />
             <Input name="monthlyPrice" aria-label="Price per month" type="number" min={0} required defaultValue={plan.monthly_price} />
+            <Input name="unitsTotal" aria-label="Units in building" type="number" min={0} placeholder="Units" defaultValue={plan.units_total ?? ""} />
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" name="isActive" defaultChecked={plan.is_active} className="size-4 accent-primary" /> Offered
             </label>
@@ -76,6 +81,18 @@ export function SeatPlanRow({ plan, allotted }: { plan: Tables<"seat_plans">; al
       <TableCell className="text-right tabular-nums">{plan.seats}</TableCell>
       <TableCell className="text-right tabular-nums">{inr(Number(plan.monthly_price))}</TableCell>
       <TableCell className="text-right tabular-nums">{allotted}</TableCell>
+      <TableCell className="text-right tabular-nums">
+        {plan.units_total == null ? (
+          <span className="text-muted-foreground">Not set</span>
+        ) : (
+          <>
+            {plan.units_total}
+            <span className="block text-xs text-muted-foreground">
+              {Math.max(plan.units_total - allotted, 0)} vacant
+            </span>
+          </>
+        )}
+      </TableCell>
       <TableCell>{plan.is_active ? <Badge variant="success">Offered</Badge> : <Badge variant="muted">Not offered</Badge>}</TableCell>
       <TableCell>
         <div className="flex justify-end gap-1">

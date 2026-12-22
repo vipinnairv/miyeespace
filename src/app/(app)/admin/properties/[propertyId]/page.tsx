@@ -51,6 +51,7 @@ export default async function PropertyPage({ params }: { params: Promise<{ prope
                 <TableHead className="text-right">Seats</TableHead>
                 <TableHead className="text-right">Per month</TableHead>
                 <TableHead className="text-right">Allotted now</TableHead>
+                <TableHead className="text-right">Units in building</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="w-0" />
               </TableRow>

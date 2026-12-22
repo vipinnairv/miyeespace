@@ -17,6 +17,7 @@
 | 1 | Login, app shell, dashboards, spaces + availability + booking, bookings list/cancel, founder credit ledger, admin approvals | Done |
 | 2 | Team management, admin startups & space inventory, cabin allocation, overage rate, billing statements + CSV export | Done |
 | 4 | Properties with ₹ per credit and free-credit rules (per seat or seat bands), seat plans and allotments, tenant billing details, rupee prices, book on behalf of a startup or an outside party, room photos, availability search, calendar (month/week/day/list), bookings by month with Excel export, monthly invoices (seat rent + usage beyond free credits) with numbering, Excel export and printable PDF, password sign-in | Done |
+| 5 | MIS reports (`/admin/reports`): overview, seat occupancy and vacancy loss, meeting room utilisation and peak hours, per-startup credits and billing, 12-month revenue vs invoiced, contracts and data checks; property filter and Excel export per tab | Done |
 | 3 | Multi-tenant SaaS: organisations, Commander console, public enquiry form, branded sign-in pages (`/o/<slug>`) with logo upload, org staff (book without credits), bulk CSV startup upload, startup join requests, per-org tier credits and GST | Done |
 
 ## Folder structure
@@ -126,6 +127,10 @@ miyeespace/
   `external_min_hours`).
 - **Billing:** `v_overage_billable` lists confirmed bookings beyond free credits with their ₹ amount; the
   "Room usage" page and its Excel export read it. Statements have no tax lines and are provisional until the month ends.
+- **Reports:** `src/lib/reports.ts` loads a period through RLS (paging past 1,000 rows) and works out every figure in
+  one place: rent is prorated per allotment exactly as on invoices; room money counts only what is billed (credits
+  beyond free × rate, outside parties in full); utilisation is booked hours ÷ 13 open hours × days; occupancy uses
+  `seat_plans.units_total` when set. Charts are plain server-rendered HTML (`src/components/reports/charts.tsx`).
 - **Invoices:** `invoices` holds one CONTRACTED (seat rent, prorated by days from allotments) and one USAGE
   (meeting rooms beyond free credits) invoice per startup per month, with bill-to details copied in. Drafts can be
   remade; `issue_invoice` gives the next number per financial year (`PREFIX/2026-27/0001`, `invoice_counters`) and

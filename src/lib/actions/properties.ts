@@ -84,6 +84,10 @@ const planSchema = z.object({
   name: z.string().trim().min(2, "Enter the plan's name.").max(120),
   seats: z.coerce.number().int("Seats must be a whole number.").min(1, "At least one seat.").max(1000),
   monthlyPrice: money("the monthly price").max(100_000_000),
+  unitsTotal: z
+    .string()
+    .transform((v) => (v.trim() === "" ? null : Number(v)))
+    .pipe(z.number().int("Units must be a whole number.").min(0).max(10000).nullable()),
   isActive: z.boolean(),
 });
 
@@ -97,11 +101,12 @@ export async function saveSeatPlan(_prev: SaveState, formData: FormData): Promis
     name: formData.get("name"),
     seats: formData.get("seats"),
     monthlyPrice: formData.get("monthlyPrice"),
+    unitsTotal: String(formData.get("unitsTotal") ?? ""),
     isActive: formData.get("id") ? formData.get("isActive") === "on" : true,
   });
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Check the form." };
   const v = parsed.data;
-  const row = { name: v.name, seats: v.seats, monthly_price: v.monthlyPrice, is_active: v.isActive };
+  const row = { name: v.name, seats: v.seats, monthly_price: v.monthlyPrice, units_total: v.unitsTotal, is_active: v.isActive };
 
   const supabase = await createClient();
   const { error } = v.id

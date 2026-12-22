@@ -680,6 +680,7 @@ export type Database = {
           org_id: string;
           property_id: string;
           seats: number;
+          units_total: number | null;
           updated_at: string;
         };
         ComputedFields: never;
@@ -692,6 +693,7 @@ export type Database = {
           org_id: string;
           property_id: string;
           seats: number;
+          units_total?: number | null;
           updated_at?: string;
         };
         Update: {
@@ -703,6 +705,7 @@ export type Database = {
           org_id?: string;
           property_id?: string;
           seats?: number;
+          units_total?: number | null;
           updated_at?: string;
         };
         Relationships: [
