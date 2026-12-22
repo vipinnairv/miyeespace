@@ -42,6 +42,11 @@ export async function grantAccess(p: GrantInput): Promise<GrantResult> {
     }
   }
   if (!userId) return { ok: false, message: `Couldn't create an account for ${email}. Try again.` };
+  if (!createdAuthUser && p.password) {
+    // A sign-in account already existed (e.g. made in the Supabase dashboard): give it the password typed here.
+    const { error: pwError } = await admin.auth.admin.updateUserById(userId, { password: p.password });
+    if (pwError) return { ok: false, message: `Couldn't set the password for ${email}. Try a longer one.` };
+  }
 
   const { error } = await admin.from("users").insert({
     id: userId,

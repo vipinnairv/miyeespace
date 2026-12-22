@@ -90,7 +90,10 @@ everything). Instead:
    - **Settings & branding:** invoice prefix (for example `INV`, giving `INV/2026-27/0001`), payment terms and your state.
    - **Invoices:** each month, *Make drafts* for seat rent and for meeting-room usage, check them, then *Issue*.
 
-Everyone can now sign in with a password. People without one use **No password yet? Email me a sign-in link** on the
+Everyone can now sign in with a password. You never need the Supabase dashboard for people: **New organisation**
+has a *First password* box for the admin, **Add person** has one too, and **Set password** next to a person gives them
+a new one if they forget it (the Commander for organisation admins, admins for their organisation, founders for their
+members). Share passwords privately; people can change theirs under **My account**. People without one use **No password yet? Email me a sign-in link** on the
 sign-in page, then set one under **My account**. Admins can also give a first password when adding a person.
 
 ## Costs and limits to know
