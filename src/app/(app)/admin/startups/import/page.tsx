@@ -42,7 +42,8 @@ export default async function ImportStartupsPage() {
               Optional: <b>tier</b> ({Object.values(TIER_LABEL).join(", ")}; default Drawing Board),{" "}
               <b>contract_start</b> / <b>contract_end</b> (default: one year from today), <b>monthly_credits</b>{" "}
               (default: your tier credits: {Number(org.credits_drawing_board)} / {Number(org.credits_launchpad)} /{" "}
-              {Number(org.credits_liftoff)}).
+              {Number(org.credits_liftoff)}). For invoices: <b>tenant_code</b>, <b>legal_name</b>, <b>billing_address</b>,{" "}
+              <b>gstin</b>, <b>state</b>, <b>billing_email</b>.
             </li>
             <li>Save as CSV and upload it here. If any row has a problem, nothing is imported and you&apos;ll see what to fix.</li>
             <li>

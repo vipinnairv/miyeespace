@@ -16,6 +16,10 @@ const personSchema = z.object({
   role: z.enum(["ADMIN", "STAFF", "FOUNDER", "MEMBER"]),
   startupId: z.uuid().nullable(),
   orgId: z.uuid().nullable(),
+  password: z
+    .string()
+    .transform((v) => v || null)
+    .pipe(z.string().min(8, "A first password needs at least 8 characters.").max(72).nullable()),
 });
 
 /**
@@ -37,6 +41,7 @@ export async function addPerson(_prev: AddPersonState, formData: FormData): Prom
     role: caller.role === "FOUNDER" ? "MEMBER" : caller.role === "SUPER_ADMIN" ? "ADMIN" : formData.get("role"),
     startupId: caller.role === "FOUNDER" ? caller.startup_id : (formData.get("startupId") as string) || null,
     orgId: caller.role === "SUPER_ADMIN" ? (formData.get("orgId") as string) || null : caller.org_id,
+    password: String(formData.get("password") ?? ""),
   });
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Check the form." };
   const p = parsed.data;
@@ -56,7 +61,12 @@ export async function addPerson(_prev: AddPersonState, formData: FormData): Prom
   if (!result.ok) return result;
 
   revalidatePath("/", "layout");
-  return { ok: true, message: `${p.fullName} can now sign in with ${p.email}.` };
+  return {
+    ok: true,
+    message: p.password
+      ? `${p.fullName} can now sign in with ${p.email} and the password you set. Share it with them privately.`
+      : `${p.fullName} can now sign in with ${p.email}.`,
+  };
 }
 
 /** Turn someone's access off or back on. RLS limits founders to their own members and admins to their organisation. */

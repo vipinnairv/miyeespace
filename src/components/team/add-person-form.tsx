@@ -78,12 +78,16 @@ export function AddPersonForm(props: Props) {
           </div>
         )}
         {props.mode === "commander" && <input type="hidden" name="orgId" value={props.orgId} />}
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="newPassword">First password (optional)</Label>
+          <Input id="newPassword" name="password" type="password" minLength={8} maxLength={72} autoComplete="new-password" placeholder="Leave blank to use an email link" />
+        </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-muted-foreground">
           {props.mode === "founder" ? "Members can book within your credits. " : ""}
           {props.mode === "org" ? "Staff bookings don't use startup credits. " : ""}
-          They sign in from the login page with this email. No password needed.
+          They sign in from the login page with this email and password, or ask for an email link and then set their own password.
         </p>
         <Button type="submit" disabled={pending}>
           <UserPlus /> {pending ? "Adding…" : "Add person"}

@@ -22,6 +22,9 @@ const bookingSchema = z
     av: z.boolean(),
     mic: z.boolean(),
     projector: z.boolean(),
+    // Admin/staff only: "org" (own team), a startup id, or "external" with a name
+    bookFor: z.string().default("self"),
+    externalName: z.string().trim().max(120).default(""),
   })
   .refine(
     (v) => {
@@ -42,10 +45,16 @@ export async function createBooking(_prev: BookingFormState, formData: FormData)
     av: formData.get("av") === "on",
     mic: formData.get("mic") === "on",
     projector: formData.get("projector") === "on",
+    bookFor: String(formData.get("bookFor") ?? "self"),
+    externalName: String(formData.get("externalName") ?? ""),
   });
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Check the form." };
 
   const v = parsed.data;
+  if (v.bookFor === "external" && v.externalName.length < 2) {
+    return { ok: false, message: "Enter who the outside booking is for." };
+  }
+  const forStartup = z.uuid().safeParse(v.bookFor).success ? v.bookFor : undefined;
   const startIso = istToISO(v.date, v.start);
   const endIso = new Date(new Date(startIso).getTime() + v.durationMinutes * 60_000).toISOString();
 
@@ -56,6 +65,8 @@ export async function createBooking(_prev: BookingFormState, formData: FormData)
     p_end: endIso,
     p_purpose: v.purpose,
     p_av_requirements: { av: v.av, mic: v.mic, projector: v.projector },
+    p_startup_id: forStartup,
+    p_external_name: v.bookFor === "external" ? v.externalName : undefined,
   });
   if (error || !data) return { ok: false, message: friendlyError(error) };
 
@@ -63,10 +74,14 @@ export async function createBooking(_prev: BookingFormState, formData: FormData)
   if (data.status === "PENDING_APPROVAL") {
     return { ok: true, message: "Request sent. The facility team will review it and confirm." };
   }
+  const rupees = (n: number) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+  if (data.external_name) return { ok: true, message: `Booked for ${data.external_name}: ${rupees(data.amount)}.` };
   return {
     ok: true,
     message: data.is_overage
-      ? `Booked. ${data.overage_credits} credits are beyond this month's allowance and will be billed.`
+      ? `Booked. ${data.overage_credits} credits are beyond this month's free credits and will be billed (${rupees(
+          data.overage_credits * data.rate_per_credit,
+        )}).`
       : "Booked and confirmed.",
   };
 }

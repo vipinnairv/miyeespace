@@ -26,7 +26,7 @@ node --env-file=.env.local scripts/seed-demo.mjs
 npm run dev
 ```
 
-Open http://127.0.0.1:3000 and sign in with a demo email:
+Open http://127.0.0.1:3000 and sign in with a demo email and the password `Demo@12345`:
 
 | Email | Role |
 | --- | --- |
@@ -34,10 +34,13 @@ Open http://127.0.0.1:3000 and sign in with a demo email:
 | founder@krishikosh.test | Founder (Launchpad) |
 | member@krishikosh.test | Member |
 | founder@sutrahealth.test | Founder (Drawing Board) |
+| founder@vayu.test | Founder with 25 seats across two properties |
+| staff@miyeespace.test | Staff |
 
-Admins: Startups, Space inventory and Billing. Founders: Team and Credit ledger (with monthly statement).
+Admins: Startups, Space inventory, Properties & pricing, Invoices and Room usage. Founders: Team, Credit ledger
+and Invoices. Everyone: Book a space, Booking calendar and My account.
 
-Magic-link emails land in Mailpit at http://127.0.0.1:54324.
+Sign-in link and password-reset emails land in Mailpit at http://127.0.0.1:54324.
 
 ## Deploy (live link)
 

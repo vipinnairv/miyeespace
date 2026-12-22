@@ -9,12 +9,22 @@ import { DAY_END_HOUR, DAY_START_HOUR, SLOT_MINUTES } from "@/lib/domain";
 import { cn, creditsLabel, formatCredits, formatMinutes, minutesToHHMM } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Label, Select, Textarea } from "@/components/ui/input";
+import { Input, Label, Select, Textarea } from "@/components/ui/input";
 
 export type BusyRange = { start: number; end: number; pending: boolean }; // minutes from IST midnight
 
 type Props = {
-  space: { id: string; name: string; hourlyCreditCost: number; requiresApproval: boolean };
+  space: {
+    id: string;
+    name: string;
+    hourlyCreditCost: number;
+    requiresApproval: boolean;
+    creditValue: number; // ₹ per credit at this space's property
+    externalHourlyRate: number | null;
+    externalMinHours: number | null;
+  };
+  /** Startups an admin or staff member can book for. */
+  startups?: { id: string; name: string }[];
   date: string;
   busy: BusyRange[];
   nowMinutes: number | null; // set when `date` is today
@@ -28,8 +38,15 @@ const DAY_END = DAY_END_HOUR * 60;
 const MAX_MINUTES = 12 * 60;
 const SLOTS = Array.from({ length: (DAY_END - DAY_START) / SLOT_MINUTES }, (_, i) => DAY_START + i * SLOT_MINUTES);
 
-export function BookingPanel({ space, date, busy, nowMinutes, balance, role }: Props) {
+const inr = (n: number) =>
+  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(n);
+
+export function BookingPanel({ space, startups = [], date, busy, nowMinutes, balance, role }: Props) {
   const canBook = role !== "VIEW";
+  const orgSide = role === "ADMIN" || role === "STAFF";
+  const [bookFor, setBookFor] = useState(orgSide ? "org" : "self");
+  const external = bookFor === "external";
+  const forStartup = orgSide && bookFor !== "org" && !external;
   const usesCredits = role === "FOUNDER" || role === "MEMBER";
   const [start, setStart] = useState<number | null>(null);
   const [duration, setDuration] = useState(60);
@@ -73,6 +90,10 @@ export function BookingPanel({ space, date, busy, nowMinutes, balance, role }: P
   const covered = Math.min(cost, Math.max(balance, 0));
   const overage = Math.round((cost - covered) * 100) / 100;
   const memberBlocked = role === "MEMBER" && overage > 0;
+  const hours = effectiveDuration / 60;
+  const externalAmount = space.externalHourlyRate === null ? null : Math.round(hours * space.externalHourlyRate * 100) / 100;
+  const externalBlocked =
+    external && (space.externalHourlyRate === null || (space.externalMinHours !== null && start !== null && hours < space.externalMinHours));
 
   const inSelection = (slot: number) => start !== null && slot >= start && slot < start + effectiveDuration;
 
@@ -164,6 +185,31 @@ export function BookingPanel({ space, date, busy, nowMinutes, balance, role }: P
                 </p>
               )}
 
+              {orgSide && (
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="bookFor">Book for</Label>
+                  <Select id="bookFor" name="bookFor" value={bookFor} onChange={(e) => setBookFor(e.target.value)}>
+                    <option value="org">Our own team (no credits)</option>
+                    {startups.length > 0 && (
+                      <optgroup label="A startup (uses its credits)">
+                        {startups.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    <option value="external">An outside party (paid in ₹)</option>
+                  </Select>
+                </div>
+              )}
+              {external && (
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="externalName">Outside party</Label>
+                  <Input id="externalName" name="externalName" required minLength={2} maxLength={120} placeholder="Company or person" />
+                </div>
+              )}
+
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="purpose">Purpose</Label>
                 <Textarea id="purpose" name="purpose" required minLength={3} maxLength={300} placeholder="e.g. Investor pitch with Seed partners" />
@@ -187,14 +233,39 @@ export function BookingPanel({ space, date, busy, nowMinutes, balance, role }: P
 
               {usesCredits ? (
                 <div className="flex flex-col gap-1.5 rounded-md bg-surface p-3 text-sm">
-                  <Row label="Cost" value={creditsLabel(cost)} strong />
+                  <Row label="Cost" value={`${creditsLabel(cost)} · ${inr(cost * space.creditValue)}`} strong />
                   <Row label="From free credits" value={formatCredits(covered)} />
-                  {overage > 0 && <Row label="Overage (billed)" value={formatCredits(overage)} accent />}
+                  {overage > 0 && (
+                    <Row label="Beyond free credits (billed)" value={`${formatCredits(overage)} · ${inr(overage * space.creditValue)}`} accent />
+                  )}
                   <Row label="Left after booking" value={formatCredits(Math.max(balance - covered, 0))} />
+                </div>
+              ) : external ? (
+                <div className="flex flex-col gap-1.5 rounded-md bg-surface p-3 text-sm">
+                  {externalAmount === null ? (
+                    <p className="text-accent-foreground">This space has no outside rate yet. Set one in Space inventory.</p>
+                  ) : (
+                    <>
+                      <Row label="Rate" value={`${inr(space.externalHourlyRate ?? 0)} / hour`} />
+                      <Row label="Amount" value={start === null ? "—" : inr(externalAmount)} strong />
+                      {space.externalMinHours !== null && (
+                        <p className={cn("text-xs", start !== null && hours < space.externalMinHours ? "text-danger" : "text-muted-foreground")}>
+                          Outside bookings are for at least {space.externalMinHours} hours.
+                        </p>
+                      )}
+                    </>
+                  )}
+                </div>
+              ) : forStartup ? (
+                <div className="flex flex-col gap-1.5 rounded-md bg-surface p-3 text-sm">
+                  <Row label="Cost" value={`${creditsLabel(cost)} · ${inr(cost * space.creditValue)}`} strong />
+                  <p className="text-xs text-muted-foreground">
+                    Taken from the startup&apos;s free credits first; anything beyond is billed at {inr(space.creditValue)} per credit.
+                  </p>
                 </div>
               ) : (
                 <p className="rounded-md bg-surface p-3 text-sm text-muted-foreground">
-                  Organisation booking: no startup credits are used.
+                  Organisation booking: no startup credits are used (value {inr(cost * space.creditValue)}).
                 </p>
               )}
 
@@ -207,7 +278,7 @@ export function BookingPanel({ space, date, busy, nowMinutes, balance, role }: P
               {role === "FOUNDER" && overage > 0 && (
                 <p className="flex gap-2 rounded-md bg-accent-soft p-3 text-xs text-accent-foreground">
                   <AlertTriangle className="size-4 shrink-0" />
-                  {creditsLabel(overage)} beyond this month&apos;s allowance will be billed on your statement.
+                  {creditsLabel(overage)} beyond this month&apos;s free credits will be billed ({inr(overage * space.creditValue)}).
                 </p>
               )}
               {space.requiresApproval && role !== "ADMIN" && (
@@ -219,7 +290,7 @@ export function BookingPanel({ space, date, busy, nowMinutes, balance, role }: P
                 </p>
               )}
 
-              <Button type="submit" size="lg" disabled={pending || start === null || memberBlocked}>
+              <Button type="submit" size="lg" disabled={pending || start === null || memberBlocked || externalBlocked}>
                 {pending ? "Booking…" : space.requiresApproval && role !== "ADMIN" ? "Request booking" : "Confirm booking"}
               </Button>
             </form>

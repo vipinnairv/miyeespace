@@ -5,7 +5,9 @@ import { createClient } from "@/lib/supabase/server";
 import { requireOrgRole } from "@/lib/auth/session";
 import { contractStatus, getAvailableCabins, getTierDefaults } from "@/lib/queries";
 import { TIER_LABEL } from "@/lib/domain";
-import { addMonths, formatMonth, monthStartIST, todayIST } from "@/lib/utils";
+import { addMonths, formatCredits, formatMonth, monthStartIST, todayIST } from "@/lib/utils";
+import { formatRupees } from "@/lib/billing";
+import { Allotments } from "@/components/startups/allotments";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,13 +29,24 @@ export default async function StartupDetailPage({
   if (!startup) notFound();
 
   const tierDefaults = getTierDefaults(profile.organization);
-  const [{ data: people }, cabins] = await Promise.all([
+  const current = monthStartIST();
+  const [{ data: people }, cabins, { data: plans }, { data: allotments }, { data: creditsNow }] = await Promise.all([
     supabase.from("users").select("id, full_name, email, role, is_active").eq("startup_id", startup.id).order("role").order("full_name"),
     getAvailableCabins(startup.id),
+    supabase.from("seat_plans").select("id, name, seats, monthly_price, property:properties(name)").eq("is_active", true).order("seats"),
+    supabase
+      .from("allotments")
+      .select("*, plan:seat_plans(name, seats, property:properties(name))")
+      .eq("startup_id", startup.id)
+      .order("start_date", { ascending: false }),
+    supabase.rpc("startup_month_credits", { p_startup_id: startup.id, p_month: current }),
   ]);
+  const today = todayIST();
+  const activeRows = (allotments ?? []).filter((a) => a.start_date <= today && (!a.end_date || a.end_date >= today));
+  const seatsNow = activeRows.reduce((s, a) => s + a.quantity * (a.plan?.seats ?? 0), 0);
+  const rentNow = activeRows.reduce((s, a) => s + a.quantity * Number(a.monthly_price), 0);
 
   // Statement months: contract start (or 6 months back) to this month, newest first.
-  const current = monthStartIST();
   const firstMonth = `${startup.contract_start.slice(0, 7)}-01`;
   const months: string[] = [];
   for (let m = current; m >= firstMonth && months.length < 6; m = addMonths(m, -1)) months.push(m);
@@ -49,6 +62,7 @@ export default async function StartupDetailPage({
           <span className="inline-flex items-center gap-2">
             <Badge variant="accent">{TIER_LABEL[startup.tier]}</Badge>
             <ContractBadge status={contractStatus(startup, todayIST())} />
+            {startup.tenant_code && <Badge variant="muted">{startup.tenant_code}</Badge>}
           </span>
         }
       />
@@ -93,6 +107,41 @@ export default async function StartupDetailPage({
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Seats and monthly rent</CardTitle>
+          <CardDescription>
+            Now: {seatsNow} seat{seatsNow === 1 ? "" : "s"} · {formatRupees(rentNow)} a month · {formatCredits(Number(creditsNow ?? 0))}{" "}
+            free credits this month. Rent goes on the contracted invoice each month.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Allotments
+            startupId={startup.id}
+            today={today}
+            defaultStart={startup.contract_start > today ? startup.contract_start : current}
+            plans={(plans ?? []).map((p) => ({
+              id: p.id,
+              name: p.name,
+              seats: p.seats,
+              monthlyPrice: Number(p.monthly_price),
+              propertyName: p.property?.name ?? "",
+            }))}
+            rows={(allotments ?? []).map((a) => ({
+              id: a.id,
+              planName: a.plan?.name ?? "",
+              propertyName: a.plan?.property?.name ?? "",
+              seats: a.plan?.seats ?? 0,
+              quantity: a.quantity,
+              monthlyPrice: Number(a.monthly_price),
+              startDate: a.start_date,
+              endDate: a.end_date,
+              note: a.note,
+            }))}
+          />
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

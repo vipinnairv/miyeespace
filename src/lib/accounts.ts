@@ -9,13 +9,15 @@ export type GrantInput = {
   role: Enums<"user_role">;
   orgId: string | null;
   startupId: string | null;
+  /** Optional first password; without one they sign in with an email link or "Forgot password?". */
+  password?: string | null;
 };
 
 export type GrantResult = { ok: true; userId: string } | { ok: false; message: string };
 
 /**
- * Give someone access: their sign-in account (no password; they use an email
- * link) plus their profile row. Callers must check permissions first: this
+ * Give someone access: their sign-in account (optionally with a first
+ * password; otherwise they use an email link) plus their profile row. Callers must check permissions first: this
  * uses the service role. Never sends an email itself, so bulk imports don't
  * hit Supabase's email limits; people sign in when they're ready.
  */
@@ -28,7 +30,7 @@ export async function grantAccess(p: GrantInput): Promise<GrantResult> {
 
   let userId: string | undefined;
   let createdAuthUser = false;
-  const created = await admin.auth.admin.createUser({ email, email_confirm: true });
+  const created = await admin.auth.admin.createUser({ email, email_confirm: true, ...(p.password ? { password: p.password } : {}) });
   if (created.data.user) {
     userId = created.data.user.id;
     createdAuthUser = true;
