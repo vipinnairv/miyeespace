@@ -72,7 +72,7 @@ Soft icon tiles on white use the Tailwind `100` background with `700` text, e.g.
 --sidebar: color-mix(in srgb, var(--primary) 28%, #0b1426);
 ```
 
-This gives about `#0a2350` with Cyberblue. If an app lets each client choose a brand colour, the sidebar follows it automatically.
+This gives `#082758` with Cyberblue. If an app lets each client choose a brand colour, the sidebar follows it automatically.
 
 ---
 
@@ -223,7 +223,7 @@ Rules: 2px gaps between bars, rounded top on the last segment, a legend when the
 
 ## 9. Accessibility
 
-- Text on white: use `--foreground` or `--muted-foreground` (both pass WCAG AA). Never put amber `#f59e0b` text on white; use `--accent-foreground` or `--tone-amber`.
+- Text on white: use `--foreground` or `--muted-foreground` (both pass WCAG AA). Never put amber text (`#f59e0b` or `--tone-amber`) on white; use `--accent-foreground` (`#78350f`). The tone colours are for borders, icons and large text.
 - Keyboard focus is always visible: 2px Cyberblue outline, 2px offset.
 - Coloured icons sit next to a text label; colour is never the only signal.
 - Status uses colour **and** a word (Active, Draft, Rejected).
