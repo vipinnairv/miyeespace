@@ -4,6 +4,7 @@ import { useFormAction } from "@/hooks/use-form-action";
 import { CheckCircle2 } from "lucide-react";
 import { submitJoinRequest, type JoinState } from "@/lib/actions/join";
 import { Button } from "@/components/ui/button";
+import { PrivacyNotice } from "@/components/public/privacy-notice";
 import { Input, Label, Textarea } from "@/components/ui/input";
 
 export function JoinForm({ slug }: { slug: string }) {
@@ -58,6 +59,7 @@ export function JoinForm({ slug }: { slug: string }) {
           {state.message}
         </p>
       )}
+      <PrivacyNotice purpose="to review your request to join and set up your account" />
       <Button type="submit" size="lg" disabled={pending} className="self-start">
         {pending ? "Sending…" : "Send request"}
       </Button>

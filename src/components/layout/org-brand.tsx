@@ -25,9 +25,9 @@ export function OrgBrand({
     <div className={cn("flex items-center gap-3", size === "lg" && "flex-col text-center", className)}>
       {logoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- remote logo from storage, any size
-        <img src={logoUrl} alt={`${name} logo`} className={cn(box, "shrink-0 rounded-md object-contain")} />
+        <img src={logoUrl} alt={`${name} logo`} className={cn(box, "shrink-0 rounded-lg bg-white object-contain p-0.5 shadow-sm")} />
       ) : (
-        <div className={cn(box, "grid shrink-0 place-items-center rounded-md bg-primary font-bold text-primary-foreground")}>
+        <div className={cn(box, "brand-gradient grid shrink-0 place-items-center rounded-lg font-bold text-white shadow-sm ring-1 ring-white/30")}>
           {initials}
         </div>
       )}

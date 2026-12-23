@@ -40,7 +40,10 @@ Open http://127.0.0.1:3000 and sign in with a demo email and the password `Demo@
 Admins: Startups, Space inventory, Properties & pricing, Invoices and Room usage. Founders: Team, Credit ledger
 and Invoices. Everyone: Book a space, Booking calendar and My account.
 
-For the Reports pages, add six months of history: `node --env-file=.env.local scripts/seed-demo-history.mjs`.
+Before going live, fill in your company details (address, contact email, Grievance Officer, founder note) in
+`src/lib/company.ts`; they appear on the About and legal pages.
+
+For the Reports pages and a busy calendar, add six months of history and this week's bookings: `node --env-file=.env.local scripts/seed-demo-history.mjs`.
 
 Sign-in link and password-reset emails land in Mailpit at http://127.0.0.1:54324.
 

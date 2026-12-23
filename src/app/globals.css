@@ -7,7 +7,7 @@
 :root {
   --background: #ffffff;
   --foreground: #0f172a;
-  --surface: #f7f9fc;          /* page wash behind cards */
+  --surface: #f3f6fc;          /* page wash behind cards */
   --card: #ffffff;
   --muted: #f1f5f9;
   --muted-foreground: #5b6474;
@@ -27,6 +27,17 @@
   --success-soft: #dcfce7;
   --danger: #b91c1c;
   --danger-soft: #fee2e2;
+
+  /* Supporting hues for stat cards, nav icons and public pages */
+  --tone-blue: #2563eb;
+  --tone-amber: #d97706;
+  --tone-green: #059669;
+  --tone-violet: #7c3aed;
+  --tone-rose: #e11d48;
+  --tone-teal: #0d9488;
+
+  /* Sidebar: a deep navy tinted by the organisation's brand colour */
+  --sidebar: color-mix(in srgb, var(--primary) 28%, #0b1426);
 
   --radius: 0.5rem;
 }
@@ -81,6 +92,36 @@
   }
 }
 
+/* Dark surfaces (sidebar, hero panels): flip the text and line colours inside. */
+.on-dark {
+  --foreground: #ffffff;
+  --muted-foreground: rgb(255 255 255 / 0.72);
+  --muted: rgb(255 255 255 / 0.09);
+  --border: rgb(255 255 255 / 0.14);
+  color: var(--foreground);
+}
+
+.brand-gradient {
+  background:
+    radial-gradient(110% 90% at 100% 0%, color-mix(in srgb, var(--tone-violet) 55%, transparent) 0%, transparent 60%),
+    radial-gradient(90% 80% at 0% 100%, color-mix(in srgb, var(--tone-teal) 45%, transparent) 0%, transparent 60%),
+    linear-gradient(140deg, var(--primary) 0%, color-mix(in srgb, var(--primary) 55%, #1e1b4b) 100%);
+}
+
+.rainbow-bar {
+  background: linear-gradient(90deg, var(--primary), var(--tone-violet), var(--tone-rose), var(--accent), var(--tone-green));
+}
+
+/* Stat cards take the next hue in turn, so every row of figures is colourful. */
+.stat-card { --tone: var(--tone-blue); }
+.stat-card:nth-child(4n + 2) { --tone: var(--tone-amber); }
+.stat-card:nth-child(4n + 3) { --tone: var(--tone-green); }
+.stat-card:nth-child(4n + 4) { --tone: var(--tone-violet); }
+a:nth-child(4n + 1) > .stat-card { --tone: var(--tone-blue); }
+a:nth-child(4n + 2) > .stat-card { --tone: var(--tone-amber); }
+a:nth-child(4n + 3) > .stat-card { --tone: var(--tone-green); }
+a:nth-child(4n + 4) > .stat-card { --tone: var(--tone-violet); }
+
 @media print {
   @page {
     size: A4;
@@ -89,4 +130,58 @@
   body {
     background: #fff;
   }
+}
+
+/* Long-form text on the legal pages */
+.legal-prose {
+  font-size: 0.95rem;
+  line-height: 1.75;
+}
+.legal-prose h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+.legal-prose h3 {
+  font-weight: 700;
+  margin: 1.25rem 0 0.4rem;
+}
+.legal-prose p,
+.legal-prose ul,
+.legal-prose ol {
+  margin-bottom: 0.85rem;
+}
+.legal-prose ul {
+  list-style: disc;
+  padding-left: 1.4rem;
+}
+.legal-prose ol {
+  list-style: decimal;
+  padding-left: 1.4rem;
+}
+.legal-prose li {
+  margin-bottom: 0.35rem;
+}
+.legal-prose a {
+  color: var(--primary);
+  font-weight: 600;
+}
+.legal-prose a:hover {
+  text-decoration: underline;
+}
+.legal-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+.legal-prose th,
+.legal-prose td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.legal-prose th {
+  background: var(--muted);
 }

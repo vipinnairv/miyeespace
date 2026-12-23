@@ -1,0 +1,123 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight, HeartHandshake, Lightbulb, Mail, MapPin, Phone, ShieldCheck, Sparkles } from "lucide-react";
+import { COMPANY, isPlaceholder } from "@/lib/company";
+import { Button } from "@/components/ui/button";
+
+export const metadata: Metadata = { title: "About us" };
+
+const VALUES = [
+  { icon: Sparkles, hue: "bg-amber-100 text-amber-700", title: "Simple first", text: "If a facility manager needs training to use a screen, we have not finished designing it." },
+  { icon: ShieldCheck, hue: "bg-emerald-100 text-emerald-700", title: "Trust with data", text: "Data stays in India, each organisation's data is walled off, and we never sell it." },
+  { icon: HeartHandshake, hue: "bg-rose-100 text-rose-700", title: "Built with incubators", text: "Every feature comes from how real incubators run their buildings, credits and invoices." },
+  { icon: Lightbulb, hue: "bg-violet-100 text-violet-700", title: "Startups at the centre", text: "Less admin for the incubator means more time and space for the founders it supports." },
+];
+
+export default function AboutPage() {
+  const c = COMPANY;
+  const initials = c.founder.name
+    .replace(/[[\]]/g, "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join("");
+  const contact = [
+    !isPlaceholder(c.address) && { icon: MapPin, text: c.address },
+    !isPlaceholder(c.email) && { icon: Mail, text: c.email, href: `mailto:${c.email}` },
+    !isPlaceholder(c.phone) && { icon: Phone, text: c.phone, href: `tel:${c.phone.replace(/\s/g, "")}` },
+  ].filter(Boolean) as { icon: typeof MapPin; text: string; href?: string }[];
+
+  return (
+    <>
+      <section className="brand-gradient on-dark">
+        <div className="mx-auto max-w-4xl px-4 py-20 text-center sm:px-6">
+          <p className="text-xs font-semibold tracking-widest text-amber-200 uppercase">About us</p>
+          <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">We help incubators run their spaces</h1>
+          <p className="mx-auto mt-5 max-w-2xl text-lg text-white/85">
+            {c.product} is made by {c.legalName}. We build simple software so that incubators and co-working spaces can spend
+            less time on bookings, spreadsheets and invoices, and more time on their startups.
+          </p>
+        </div>
+      </section>
+
+      <section className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2">
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight">Why we built {c.product}</h2>
+          <div className="mt-5 flex flex-col gap-4 leading-relaxed text-muted-foreground">
+            <p>
+              Incubators in India run busy buildings: workstations and cabins rented to startups, meeting rooms shared by
+              dozens of teams, free credits that run out, and month-end invoices that take days to prepare.
+            </p>
+            <p>
+              Most of this still lives in spreadsheets, emails and phone calls. Rooms get double-booked, credits are counted by
+              hand, and the management team waits weeks for an occupancy report.
+            </p>
+            <p>
+              {c.product} puts it all in one place. Startups book rooms themselves, credits and charges are worked out
+              automatically, invoices are drafted every month, and reports are ready whenever you need them.
+            </p>
+          </div>
+        </div>
+
+        {c.founder.name && (
+          <div className="rounded-2xl border bg-card p-8 shadow-sm">
+            <div className="flex items-center gap-4">
+              <span className="brand-gradient grid size-16 shrink-0 place-items-center rounded-full text-xl font-bold text-white">
+                {initials || "?"}
+              </span>
+              <div>
+                <p className="text-lg font-bold">{c.founder.name}</p>
+                <p className="text-sm text-muted-foreground">
+                  {c.founder.role}, {c.legalName}
+                </p>
+              </div>
+            </div>
+            <p className="mt-6 leading-relaxed text-muted-foreground">{c.founder.bio}</p>
+          </div>
+        )}
+      </section>
+
+      <section className="bg-surface">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+          <h2 className="text-center text-3xl font-bold tracking-tight">What we stand for</h2>
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {VALUES.map((v) => (
+              <div key={v.title} className="rounded-xl border bg-card p-6 shadow-sm">
+                <span className={`mb-4 grid size-11 place-items-center rounded-lg ${v.hue}`}>
+                  <v.icon className="size-5" />
+                </span>
+                <h3 className="font-bold">{v.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{v.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">
+        <div className="grid gap-8 rounded-2xl border bg-card p-8 shadow-sm md:grid-cols-[1fr_auto] md:items-center">
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight">Get in touch</h2>
+            <p className="mt-2 text-muted-foreground">
+              Want {c.product} for your incubator, or have a question? We usually reply within one working day.
+            </p>
+            {contact.length > 0 && (
+              <ul className="mt-5 flex flex-col gap-2 text-sm">
+                {contact.map((x) => (
+                  <li key={x.text} className="flex items-start gap-2">
+                    <x.icon className="mt-0.5 size-4 shrink-0 text-primary" />
+                    {x.href ? <a href={x.href} className="hover:underline">{x.text}</a> : x.text}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <Button asChild size="lg">
+            <Link href="/request-access">Send an enquiry <ArrowRight /></Link>
+          </Button>
+        </div>
+      </section>
+    </>
+  );
+}

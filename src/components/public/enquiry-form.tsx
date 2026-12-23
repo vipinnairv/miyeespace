@@ -5,6 +5,7 @@ import { CheckCircle2 } from "lucide-react";
 import { submitEnquiry, type EnquiryState } from "@/lib/actions/enquiries";
 import { ORG_TYPES, ORG_TYPE_LABEL } from "@/lib/domain";
 import { Button } from "@/components/ui/button";
+import { PrivacyNotice } from "@/components/public/privacy-notice";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
 
 function Field({ id, label, hint, children }: { id: string; label: string; hint?: string; children: React.ReactNode }) {
@@ -102,6 +103,7 @@ export function EnquiryForm() {
           {state.message}
         </p>
       )}
+      <PrivacyNotice purpose="to reply to your enquiry and set up your organisation" />
       <Button type="submit" size="lg" disabled={pending} className="self-start">
         {pending ? "Sending…" : "Request access"}
       </Button>
