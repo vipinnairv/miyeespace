@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  BarChart3,
   Building,
   Building2,
   CalendarDays,
@@ -56,6 +57,7 @@ const NAV: NavItem[] = [
   { href: "/admin/properties", label: "Properties & pricing", icon: Building, roles: ["ADMIN"] },
   { href: "/admin/invoices", label: "Invoices", icon: FileText, roles: ["ADMIN"] },
   { href: "/admin/billing", label: "Room usage", icon: Receipt, roles: ["ADMIN"] },
+  { href: "/admin/reports", label: "Reports", icon: BarChart3, roles: ["ADMIN"] },
   { href: "/admin/settings", label: "Settings & branding", icon: Settings, roles: ["ADMIN"] },
   // Everyone
   { href: "/account", label: "My account", icon: KeyRound, roles: ["SUPER_ADMIN", "ADMIN", "STAFF", "FOUNDER", "MEMBER"] },
