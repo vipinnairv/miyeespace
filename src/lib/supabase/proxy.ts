@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import type { Database } from "@/types/database.types";
 
 // Sign-in pages, the auth callback, organisation login/join pages (/o/<slug>) and the enquiry form.
-const PUBLIC_PATHS = ["/login", "/auth", "/o", "/request-access"];
+const PUBLIC_PATHS = ["/login", "/auth", "/o", "/request-access", "/about", "/privacy", "/terms", "/data-protection", "/cookies", "/refunds"];
 const isOrgLogin = (path: string) => /^\/o\/[^/]+\/?$/.test(path);
 
 /** Refreshes the Supabase session cookie and keeps signed-out users on /login. */
@@ -28,7 +28,7 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims);
   const path = request.nextUrl.pathname;
-  const isPublic = PUBLIC_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
+  const isPublic = path === "/" || PUBLIC_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
 
   if (!signedIn && !isPublic) {
     const url = request.nextUrl.clone();
@@ -38,7 +38,7 @@ export async function updateSession(request: NextRequest) {
   }
   // Signed-in users skip /login, unless they were sent there with an error
   // (no profile, deactivated): bouncing them back would loop.
-  if (signedIn && (path === "/login" || isOrgLogin(path)) && !request.nextUrl.searchParams.has("error")) {
+  if (signedIn && (path === "/" || path === "/login" || isOrgLogin(path)) && !request.nextUrl.searchParams.has("error")) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     url.search = "";

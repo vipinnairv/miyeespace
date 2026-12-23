@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 export function Brand({ className }: { className?: string }) {
   return (
     <div className={cn("flex items-center gap-2.5", className)}>
-      <div className="grid size-8 place-items-center rounded-md bg-primary text-sm font-bold text-white">
+      <div className="brand-gradient grid size-9 place-items-center rounded-lg text-sm font-bold text-white shadow-sm ring-1 ring-white/30">
         MS
       </div>
       <div className="leading-tight">

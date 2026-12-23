@@ -17,6 +17,7 @@
 | 1 | Login, app shell, dashboards, spaces + availability + booking, bookings list/cancel, founder credit ledger, admin approvals | Done |
 | 2 | Team management, admin startups & space inventory, cabin allocation, overage rate, billing statements + CSV export | Done |
 | 4 | Properties with ₹ per credit and free-credit rules (per seat or seat bands), seat plans and allotments, tenant billing details, rupee prices, book on behalf of a startup or an outside party, room photos, availability search, calendar (month/week/day/list), bookings by month with Excel export, monthly invoices (seat rent + usage beyond free credits) with numbering, Excel export and printable PDF, password sign-in | Done |
+| 6 | Colourful look (dark brand-tinted sidebar, coloured stat cards and icons, gradient sign-in panels); public website: home, About, Privacy Policy, Terms, Data protection (DPDP Act, 2023), Cookies, Refunds; DPDP notices on forms that collect personal data | Done |
 | 5 | MIS reports (`/admin/reports`): overview, seat occupancy and vacancy loss, meeting room utilisation and peak hours, per-startup credits and billing, 12-month revenue vs invoiced, contracts and data checks; property filter and Excel export per tab | Done |
 | 3 | Multi-tenant SaaS: organisations, Commander console, public enquiry form, branded sign-in pages (`/o/<slug>`) with logo upload, org staff (book without credits), bulk CSV startup upload, startup join requests, per-org tier credits and GST | Done |
 
@@ -127,6 +128,9 @@ miyeespace/
   `external_min_hours`).
 - **Billing:** `v_overage_billable` lists confirmed bookings beyond free credits with their ₹ amount; the
   "Room usage" page and its Excel export read it. Statements have no tax lines and are provisional until the month ends.
+- **Public site:** `src/app/(public)` holds the home, About and legal pages, open to everyone (listed in
+  `src/lib/supabase/proxy.ts`; signed-in visitors to `/` go to the dashboard). Company name, address, contact and
+  Grievance Officer come from one file, `src/lib/company.ts`; values in [square brackets] must be filled before launch.
 - **Reports:** `src/lib/reports.ts` loads a period through RLS (paging past 1,000 rows) and works out every figure in
   one place: rent is prorated per allotment exactly as on invoices; room money counts only what is billed (credits
   beyond free × rate, outside parties in full); utilisation is booked hours ÷ 13 open hours × days; occupancy uses

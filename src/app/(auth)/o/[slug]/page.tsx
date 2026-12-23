@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Globe, Mail, MapPin, Phone } from "lucide-react";
 import { brandStyle, getPublicOrg } from "@/lib/org";
 import { OrgBrand } from "@/components/layout/org-brand";
+import { SiteFooterLinks } from "@/components/public/legal-links";
 import { LoginForm } from "@/components/auth/login-form";
 import { LOGIN_ERRORS } from "@/components/auth/login-errors";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -29,47 +30,47 @@ export default async function OrgLoginPage({
 
   return (
     <main style={brandStyle(org.brand_color)} className="grid min-h-dvh bg-surface lg:grid-cols-2">
-      <section className="flex flex-col justify-between gap-10 bg-primary-soft px-6 py-10 sm:px-12 lg:py-16">
+      <section className="brand-gradient on-dark flex flex-col justify-between gap-10 px-6 py-10 sm:px-12 lg:py-16">
         <div className="flex flex-col gap-8">
           <OrgBrand name={org.name} logoUrl={org.logo_url} tagline={org.tagline} size="lg" className="items-start text-left lg:items-start" />
           {org.login_message && (
-            <p className="max-w-md text-base leading-relaxed whitespace-pre-line text-foreground">{org.login_message}</p>
+            <p className="max-w-md text-base leading-relaxed whitespace-pre-line text-white/90">{org.login_message}</p>
           )}
           <ul className="flex flex-col gap-2.5 text-sm text-muted-foreground">
             {location && (
               <li className="flex items-start gap-2">
-                <MapPin className="mt-0.5 size-4 shrink-0 text-primary" /> {location}
+                <MapPin className="mt-0.5 size-4 shrink-0 text-amber-300" /> {location}
               </li>
             )}
             {org.contact_email && (
               <li className="flex items-center gap-2">
-                <Mail className="size-4 shrink-0 text-primary" />
+                <Mail className="size-4 shrink-0 text-amber-300" />
                 <a href={`mailto:${org.contact_email}`} className="hover:underline">{org.contact_email}</a>
               </li>
             )}
             {org.contact_phone && (
               <li className="flex items-center gap-2">
-                <Phone className="size-4 shrink-0 text-primary" /> {org.contact_phone}
+                <Phone className="size-4 shrink-0 text-amber-300" /> {org.contact_phone}
               </li>
             )}
             {website && org.website && (
               <li className="flex items-center gap-2">
-                <Globe className="size-4 shrink-0 text-primary" />
+                <Globe className="size-4 shrink-0 text-amber-300" />
                 <a href={org.website} target="_blank" rel="noopener noreferrer" className="hover:underline">{website}</a>
               </li>
             )}
           </ul>
         </div>
-        <p className="text-xs text-muted-foreground">
-          Room booking powered by <span className="font-semibold">MiyeeSpace</span>
+        <p className="text-xs text-white/70">
+          Room booking powered by <Link href="/" className="font-semibold hover:underline">MiyeeSpace</Link>
         </p>
       </section>
 
-      <section className="grid place-items-center px-4 py-10">
+      <section className="flex flex-col items-center justify-center gap-8 px-4 py-10">
         <div className="flex w-full max-w-sm flex-col gap-6">
-          <Card>
+          <Card className="border-t-4 border-t-primary shadow-lg">
             <CardHeader>
-              <CardTitle>Sign in</CardTitle>
+              <CardTitle className="text-xl">Sign in</CardTitle>
               <CardDescription>For {org.name} startups and team members.</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
@@ -88,6 +89,7 @@ export default async function OrgLoginPage({
             </Link>
           </p>
         </div>
+        <SiteFooterLinks />
       </section>
     </main>
   );

@@ -1,9 +1,10 @@
 // Optional, local only: six months of history for the Reports pages.
 // Run after scripts/seed-demo.mjs:
 //   node --env-file=.env.local scripts/seed-demo-history.mjs
-// Adds building sizes (units per seat plan), two more startups with seats, and
-// confirmed bookings in the previous six months (never the current month, so
-// this month's numbers stay as the app makes them).
+// Adds building sizes (units per seat plan), two more startups with seats,
+// confirmed bookings in the previous six months, and a few real bookings this
+// week made through the app's booking function (the history itself never
+// touches the current month, so this month's numbers stay as the app makes them).
 import { createClient } from "@supabase/supabase-js";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -126,3 +127,47 @@ for (let back = 6; back >= 1; back--) {
 }
 must(await db.from("bookings").insert(rows));
 console.log(`✓ units set, 2 more startups, ${rows.length} past bookings over 6 months`);
+
+// This week: real bookings made through the app's own booking function, so free
+// credits, approvals and charges work exactly as they do for real users.
+const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+async function as(email) {
+  const c = createClient(url, anonKey, { auth: { persistSession: false } });
+  const { error } = await c.auth.signInWithPassword({ email, password: "Demo@12345" });
+  if (error) throw new Error(`${email}: ${error.message}`);
+  return c;
+}
+const at = (day, hour) => new Date(`${day}T${String(hour).padStart(2, "0")}:00:00+05:30`).toISOString();
+const week = [
+  // [who, room, day offset from today, start hour, hours, purpose, book-for]
+  ["founder@vayu.test", "Meeting Room A", 0, 10, 2, "Investor call prep"],
+  ["founder@vayu.test", "Telephone Booth 1", 0, 15, 1, "Customer call"],
+  ["founder@sutrahealth.test", "GS 1", 0, 11, 2, "Hiring interviews"],
+  ["staff@miyeespace.test", "Conference Hall", 1, 14, 3, "Demo day rehearsal", { org: true }],
+  ["founder@vayu.test", "Meeting Room A", 1, 11, 1, "Weekly team review"],
+  ["founder@krishikosh.test", "GS 1", 1, 10, 2, "Farmer partner meeting"],
+  ["founder@vayu.test", "Boardroom", 2, 16, 2, "Board meeting"],
+  ["staff@miyeespace.test", "Meeting Room A", 2, 12, 2, "Mentor session", { external: "Visiting mentors" }],
+  ["founder@sutrahealth.test", "Telephone Booth 1", 3, 9, 1, "Doctor interviews"],
+  ["founder@krishikosh.test", "Meeting Room A", 3, 15, 2, "Product planning"],
+];
+let made = 0;
+const clients = {};
+for (const [email, roomName, offset, hour, hours, purpose, forWho] of week) {
+  const sp = room[roomName];
+  if (!sp) continue;
+  clients[email] ??= await as(email);
+  const day = addDays(todayIST, offset);
+  const { error } = await clients[email].rpc("create_booking", {
+    p_space_id: sp.id,
+    p_start: at(day, hour),
+    p_end: at(day, hour + hours),
+    p_purpose: purpose,
+    p_av_requirements: {},
+    p_startup_id: forWho?.org ? null : undefined,
+    p_external_name: forWho?.external,
+  });
+  if (error) console.warn(`  skipped ${purpose}: ${error.message}`);
+  else made++;
+}
+console.log(`✓ ${made} bookings this week`);

@@ -9,7 +9,7 @@ export function Table({ className, ...props }: React.TableHTMLAttributes<HTMLTab
   );
 }
 export function TableHeader(props: React.HTMLAttributes<HTMLTableSectionElement>) {
-  return <thead className="[&_tr]:border-b" {...props} />;
+  return <thead className="[&_tr]:border-b [&_tr]:bg-muted/60 [&_tr]:hover:bg-muted/60" {...props} />;
 }
 export function TableBody(props: React.HTMLAttributes<HTMLTableSectionElement>) {
   return <tbody className="[&_tr:last-child]:border-0" {...props} />;
