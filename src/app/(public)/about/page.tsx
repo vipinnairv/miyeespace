@@ -68,12 +68,19 @@ export default function AboutPage() {
               </span>
               <div>
                 <p className="text-lg font-bold">{c.founder.name}</p>
-                <p className="text-sm text-muted-foreground">
-                  {c.founder.role}, {c.legalName}
-                </p>
+                <p className="text-sm text-muted-foreground">{c.founder.role}</p>
+                <p className="text-sm text-muted-foreground">{c.legalName}</p>
               </div>
             </div>
             <p className="mt-6 leading-relaxed text-muted-foreground">{c.founder.bio}</p>
+            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+              <a href={c.companySite} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
+                {c.companySite.replace(/^https?:\/\//, "")} <ArrowRight className="size-4" />
+              </a>
+              <a href={c.founder.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
+                LinkedIn <ArrowRight className="size-4" />
+              </a>
+            </div>
           </div>
         )}
       </section>

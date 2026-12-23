@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { COMPANY } from "@/lib/company";
+import { COMPANY, isPlaceholder } from "@/lib/company";
 import { LegalPage } from "@/components/public/legal-page";
 
 export const metadata: Metadata = { title: "Terms of Service" };
@@ -164,7 +164,7 @@ export default function TermsPage() {
           title: "Governing law",
           body: (
             <p>
-              These terms are governed by the laws of India. Courts at <strong>{c.jurisdiction}</strong> have exclusive
+              These terms are governed by the laws of India, and the courts of <strong>{c.jurisdiction}</strong> have
               jurisdiction. We will always try to settle any disagreement by talking first.
             </p>
           ),
@@ -174,7 +174,8 @@ export default function TermsPage() {
           title: "Contact",
           body: (
             <p>
-              {c.legalName}, {c.address}. Email: <a href={`mailto:${c.email}`}>{c.email}</a>.
+              {c.legalName}
+              {!isPlaceholder(c.address) && `, ${c.address}`}. Email: <a href={`mailto:${c.email}`}>{c.email}</a>.
             </p>
           ),
         },

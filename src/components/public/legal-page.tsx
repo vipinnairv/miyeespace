@@ -1,4 +1,4 @@
-import { COMPANY } from "@/lib/company";
+import { COMPANY, isPlaceholder } from "@/lib/company";
 
 export type LegalSection = { id: string; title: string; body: React.ReactNode };
 
@@ -66,7 +66,8 @@ export function GrievanceContact() {
         </a>
       </p>
       <p className="mt-1 text-muted-foreground">
-        {COMPANY.legalName}, {COMPANY.address}
+        {COMPANY.legalName}
+        {!isPlaceholder(COMPANY.address) && `, ${COMPANY.address}`}
       </p>
     </div>
   );
