@@ -40,6 +40,13 @@ const spaceSchema = z
       .pipe(z.number({ error: "Minimum hours must be a number." }).positive("Minimum hours must be above 0.").max(24).nullable()),
     fullDayPrice: optionalMoney,
     halfDayPrice: optionalMoney,
+    startupsCanBook: z.boolean(),
+    outsidersAllowed: z.boolean(),
+    color: z
+      .string()
+      .trim()
+      .transform((v) => (v ? v.toLowerCase() : null))
+      .pipe(z.string().regex(/^#[0-9a-f]{6}$/, "Pick a colour.").nullable()),
   })
   .superRefine((v, ctx) => {
     const rule = CAPACITY_RULE[v.category];
@@ -72,6 +79,9 @@ export async function saveSpace(_prev: SaveState, formData: FormData): Promise<S
     externalMinHours: s("externalMinHours"),
     fullDayPrice: s("fullDayPrice"),
     halfDayPrice: s("halfDayPrice"),
+    startupsCanBook: formData.get("startupsCanBook") === "on",
+    outsidersAllowed: formData.get("outsidersAllowed") === "on",
+    color: s("color"),
   });
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Check the form." };
   const v = parsed.data;
@@ -119,6 +129,9 @@ export async function saveSpace(_prev: SaveState, formData: FormData): Promise<S
     external_min_hours: longTerm ? null : v.externalMinHours,
     full_day_price: longTerm ? null : v.fullDayPrice,
     half_day_price: longTerm ? null : v.halfDayPrice,
+    startups_can_book: longTerm ? true : v.startupsCanBook,
+    outsiders_allowed: longTerm ? true : v.outsidersAllowed,
+    color: longTerm ? null : v.color,
   };
 
   if (v.id) {

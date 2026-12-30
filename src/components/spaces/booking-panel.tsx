@@ -22,6 +22,7 @@ type Props = {
     creditValue: number; // ₹ per credit at this space's property
     externalHourlyRate: number | null;
     externalMinHours: number | null;
+    outsidersAllowed: boolean;
   };
   /** Startups an admin or staff member can book for. */
   startups?: { id: string; name: string }[];
@@ -199,7 +200,7 @@ export function BookingPanel({ space, startups = [], date, busy, nowMinutes, bal
                         ))}
                       </optgroup>
                     )}
-                    <option value="external">An outside party (paid in ₹)</option>
+                    {space.outsidersAllowed && <option value="external">An outside party (paid in ₹)</option>}
                   </Select>
                 </div>
               )}

@@ -19,6 +19,8 @@
 | 4 | Properties with ₹ per credit and free-credit rules (per seat or seat bands), seat plans and allotments, tenant billing details, rupee prices, book on behalf of a startup or an outside party, room photos, availability search, calendar (month/week/day/list), bookings by month with Excel export, monthly invoices (seat rent + usage beyond free credits) with numbering, Excel export and printable PDF, password sign-in | Done |
 | 6 | Colourful look (dark brand-tinted sidebar, coloured stat cards and icons, gradient sign-in panels); public website: home, About, Privacy Policy, Terms, Data protection (DPDP Act, 2023), Cookies, Refunds; DPDP notices on forms that collect personal data | Done |
 | 5 | MIS reports (`/admin/reports`): overview, seat occupancy and vacancy loss, meeting room utilisation and peak hours, per-startup credits and billing, 12-month revenue vs invoiced, contracts and data checks; property filter and Excel export per tab | Done |
+| 7 | Floors & seats: buildings, floors with plan images, units and named seats, a plan editor, Floor Map, seat-wise allotments, Excel import of unit listings | Done |
+| 8 | Tenants: company & KYC fields, lease terms with maker-checker approval, rent escalation, security deposit schedule, KYC document checklist with private uploads (admin and founder), credit terms (extra credits, % or flat discounts), consumption (bookings pushed month end plus other charges), manual invoices, credit / debit notes, payments with TDS, ageing, statement of account, bulk invoice print, private rooms, Excel import of tenant master, room settings and consumption | Done |
 | 3 | Multi-tenant SaaS: organisations, Commander console, public enquiry form, branded sign-in pages (`/o/<slug>`) with logo upload, org staff (book without credits), bulk CSV startup upload, startup join requests, per-org tier credits and GST | Done |
 
 ## Folder structure
@@ -133,6 +135,22 @@ miyeespace/
   `external_min_hours`).
 - **Billing:** `v_overage_billable` lists confirmed bookings beyond free credits with their ₹ amount; the
   "Room usage" page and its Excel export read it. Statements have no tax lines and are provisional until the month ends.
+- **Tenants:** lease fields live on `startups`; a trigger clears `lease_approved_at` when contract dates, lock-in,
+  notice, payment day, rent-free days or the deposit change, and stamps who approved. `deposit_entries` holds the
+  collection / refund schedule. Escalation (`escalation_pct`, `_start`, `_every_months`) is on each allotment and
+  applied when contracted drafts are made.
+- **Documents:** `document_types` (per organisation, seeded with the usual KYC set) → `startup_documents` (needed,
+  expected date, valid until, verified) → `document_files` in the private `tenant-documents` bucket. Files are uploaded
+  by the server after a permission check and opened through two-minute signed links; founders may add files and
+  remove their own until a document is verified.
+- **Credit terms:** `credit_terms` adds free credits spread evenly over a month range (a separate ledger allocation
+  per term each month) or a % / flat discount on rent, consumption or both, shown as negative invoice lines.
+- **Consumption:** `consumptions` holds one-time charges by month. `sync_booking_consumptions()` brings in bookings
+  beyond free credits; manual and imported rows sit beside them. Consumption invoices are built from chargeable rows
+  not yet on an issued invoice; rows on an issued invoice are locked.
+- **Notes and payments:** credit and debit notes are invoices with `ref_invoice_id` and their own number series
+  (`invoice_counters.series`). `payments` (amount + TDS, optionally against one invoice) and `v_invoice_balances`
+  give each invoice's paid, credited and balance amounts; `src/lib/ledger.ts` builds the statement of account.
 - **Public site:** `src/app/(public)` holds the home, About and legal pages, open to everyone (listed in
   `src/lib/supabase/proxy.ts`; signed-in visitors to `/` go to the dashboard). Company name, address, contact and
   Grievance Officer come from one file, `src/lib/company.ts`; values in [square brackets] must be filled before launch.

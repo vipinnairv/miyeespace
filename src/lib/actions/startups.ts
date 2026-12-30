@@ -87,6 +87,17 @@ export async function saveStartup(_prev: SaveState, formData: FormData): Promise
     credits = Number(data ?? 0);
   }
 
+  // Billing details are edited on the Company tab once the startup exists.
+  const billing = formData.has("legalName")
+    ? {
+        tenant_code: v.tenantCode,
+        legal_name: v.legalName,
+        billing_address: v.billingAddress,
+        gstin: v.gstin,
+        state: v.state,
+        billing_email: v.billingEmail,
+      }
+    : {};
   const row = {
     name: v.name,
     tier: v.tier,
@@ -95,12 +106,7 @@ export async function saveStartup(_prev: SaveState, formData: FormData): Promise
     contract_end: v.contractEnd,
     cabin_assigned: v.cabinAssigned,
     credits_auto: v.creditsAuto,
-    tenant_code: v.tenantCode,
-    legal_name: v.legalName,
-    billing_address: v.billingAddress,
-    gstin: v.gstin,
-    state: v.state,
-    billing_email: v.billingEmail,
+    ...billing,
   };
 
   if (v.id) {

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { getProfile } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { friendlyError } from "@/lib/errors";
-import { buildContractedDrafts, buildUsageDrafts, INVOICE_TYPE_LABEL, type InvoiceType } from "@/lib/invoices";
+import { buildContractedDrafts, buildUsageDrafts } from "@/lib/invoices";
 import { formatMonth } from "@/lib/utils";
 import type { ActionResult } from "@/lib/actions/bookings";
 import type { SaveState } from "@/lib/actions/startups";
@@ -38,7 +38,8 @@ export async function generateInvoices(_prev: SaveState, formData: FormData): Pr
   const month = `${parsed.data.month}-01`;
 
   const ctx = { org: caller.organization!, month, invoiceDate, createdBy: caller.id };
-  const drafts = type === "CONTRACTED" ? await buildContractedDrafts(ctx) : await buildUsageDrafts(ctx);
+  const usage = type === "USAGE" ? await buildUsageDrafts(ctx) : null;
+  const drafts = usage ? usage.drafts : await buildContractedDrafts(ctx);
 
   const supabase = await createClient();
   const { error: delError } = await supabase
@@ -58,18 +59,23 @@ export async function generateInvoices(_prev: SaveState, formData: FormData): Pr
   const done = new Set((issued ?? []).map((i) => i.startup_id));
   const fresh = drafts.filter((d) => !done.has(d.startup_id));
   if (fresh.length) {
-    const { error } = await supabase.from("invoices").insert(fresh);
+    const { data: made, error } = await supabase.from("invoices").insert(fresh).select("id, startup_id");
     if (error) return { ok: false, message: friendlyError(error) };
+    // Tie each consumption row to the draft it is on.
+    for (const inv of usage ? (made ?? []) : []) {
+      const ids = usage!.covers.get(inv.startup_id) ?? [];
+      if (ids.length) await supabase.from("consumptions").update({ invoice_id: inv.id }).in("id", ids);
+    }
   }
 
   revalidatePath("/admin/invoices");
-  const label = INVOICE_TYPE_LABEL[type as InvoiceType].toLowerCase();
+  const label = type === "CONTRACTED" ? "contracted (seat rent)" : "consumption";
   if (fresh.length === 0) {
     return {
       ok: true,
       message: done.size
         ? `Every ${label} invoice for ${formatMonth(month)} is already issued.`
-        : `Nothing to invoice: no ${type === "CONTRACTED" ? "seat allotments" : "use beyond free credits"} in ${formatMonth(month)}.`,
+        : `Nothing to invoice: no ${type === "CONTRACTED" ? "seat allotments" : "chargeable consumption"} in ${formatMonth(month)}.`,
     };
   }
   return {

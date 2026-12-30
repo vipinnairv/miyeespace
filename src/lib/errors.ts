@@ -20,8 +20,29 @@ export function friendlyError(error: Pick<PostgrestError, "code" | "message"> | 
       if (error.message.includes("units_name")) return "This floor already has a unit with that name.";
       if (error.message.includes("seats_name")) return "This floor already has a seat with that name.";
       if (error.message.includes("invoices_one_per_month")) return "That startup already has an invoice of this type for the month.";
+      if (error.message.includes("startups_org_external_ref")) return "Another startup already has that system ID.";
+      if (error.message.includes("consumptions_org_external_ref")) return "A charge with that system ID is already imported.";
+      if (error.message.includes("document_types_name")) return "There is already a document type with that name.";
+      if (error.message.includes("startup_documents_unique")) return "That document is already on this startup's checklist.";
+      if (error.message.includes("consumptions_booking_id")) return "That booking is already in consumption.";
       return "That name or email is already in use.";
-    case "23514":
+    case "23514": {
+      const known: [string, string][] = [
+        ["credit_terms_pct", "A discount can be at most 100%."],
+        ["credit_terms_range", "The term must end on or after the month it starts."],
+        ["credit_terms_credit_usage", "Extra credits apply to meeting rooms only."],
+        ["deposit_received_date", "Tick received before giving a received date."],
+        ["payments_positive", "Enter the amount received or the TDS."],
+        ["spaces_color_check", "Pick a colour."],
+        ["startups_lease_numbers", "Check the lease numbers: lock-in, notice, payment day and deposit can't be negative."],
+        ["allotments_escalation", "Escalation must be between 0 and 100%."],
+        ["organizations_note_prefix", "Note prefixes: up to 12 letters, digits or dashes."],
+      ];
+      const hit = known.find(([k]) => error.message.includes(k));
+      if (hit) return hit[1];
+      if (error.message.includes("violates check constraint")) return "Some values are out of range. Check the form and try again.";
+      return error.message.charAt(0).toUpperCase() + error.message.slice(1);
+    }
     case "P0002":
       return error.message.charAt(0).toUpperCase() + error.message.slice(1);
     default:

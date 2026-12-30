@@ -160,6 +160,9 @@ const settingsSchema = z.object({
   creditsLaunchpad: z.coerce.number().min(0).max(100000),
   creditsLiftoff: z.coerce.number().min(0).max(100000),
   invoicePrefix: z.string().trim().regex(/^[A-Za-z0-9-]{1,12}$/, "Invoice prefix: up to 12 letters, digits or dashes."),
+  creditNotePrefix: z.string().trim().regex(/^[A-Za-z0-9-]{1,12}$/, "Credit note prefix: up to 12 letters, digits or dashes."),
+  debitNotePrefix: z.string().trim().regex(/^[A-Za-z0-9-]{1,12}$/, "Debit note prefix: up to 12 letters, digits or dashes."),
+  sacCode: z.string().trim().regex(/^\d{4,8}$/, "SAC code: 4 to 8 digits."),
   paymentTermsDays: z.coerce.number().int().min(0, "Payment terms can't be negative.").max(90, "Payment terms: 90 days at most."),
   state: optionalText(60),
 });
@@ -192,6 +195,9 @@ export async function saveOrganizationSettings(_prev: SaveState, formData: FormD
     creditsLaunchpad: s("creditsLaunchpad"),
     creditsLiftoff: s("creditsLiftoff"),
     invoicePrefix: s("invoicePrefix") || "INV",
+    creditNotePrefix: s("creditNotePrefix") || "CN",
+    debitNotePrefix: s("debitNotePrefix") || "DN",
+    sacCode: s("sacCode") || "997212",
     paymentTermsDays: s("paymentTermsDays") || 4,
     state: s("state"),
   });
@@ -214,6 +220,9 @@ export async function saveOrganizationSettings(_prev: SaveState, formData: FormD
     credits_launchpad: v.creditsLaunchpad,
     credits_liftoff: v.creditsLiftoff,
     invoice_prefix: v.invoicePrefix,
+    credit_note_prefix: v.creditNotePrefix,
+    debit_note_prefix: v.debitNotePrefix,
+    sac_code: v.sacCode,
     payment_terms_days: v.paymentTermsDays,
     state: v.state,
   };

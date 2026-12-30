@@ -49,7 +49,9 @@ export default async function SpacesPage({
     busyIds = new Set((busy ?? []).map((b) => b.space_id ?? ""));
   }
 
-  const visible = (spaces ?? []).filter((s) => !property || s.property_id === property);
+  // Admin-only ("private") rooms are hidden from startups.
+  const startupSide = profile.role === "FOUNDER" || profile.role === "MEMBER";
+  const visible = (spaces ?? []).filter((s) => (!property || s.property_id === property) && (!startupSide || s.startups_can_book));
   const ordered = checking ? [...visible].sort((a, b) => Number(busyIds.has(a.id)) - Number(busyIds.has(b.id))) : visible;
   const instant = ordered.filter((s) => !s.requires_approval);
   const approval = ordered.filter((s) => s.requires_approval);

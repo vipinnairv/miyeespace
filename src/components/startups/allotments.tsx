@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { Fragment, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { CalendarX2, Check, Plus, Trash2 } from "lucide-react";
+import { CalendarX2, Check, Plus, Trash2, TrendingUp } from "lucide-react";
+import { EscalationForm } from "@/components/startups/escalation-form";
 import { useFormAction } from "@/hooks/use-form-action";
 import { useToastResult } from "@/hooks/use-toast-result";
 import { addAllotment, endAllotment } from "@/lib/actions/allotments";
@@ -26,10 +27,14 @@ export type AllotmentRow = {
   endDate: string | null;
   note: string | null;
   seatNames: string[];
+  escalationPct: number;
+  escalationStart: string | null;
+  escalationEvery: number;
 };
 export type SeatOption = { id: string; name: string; planId: string; place: string; sort: string; held: { from: string; to: string | null }[] };
 
 const inr = (n: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(n);
+const nextYear = (d: string) => `${Number(d.slice(0, 4)) + 1}${d.slice(4)}`;
 const dmy = (d: string) => `${d.slice(8, 10)}-${d.slice(5, 7)}-${d.slice(0, 4)}`;
 
 export function Allotments({
@@ -48,6 +53,7 @@ export function Allotments({
   seats?: SeatOption[];
 }) {
   const [state, onSubmit, pending] = useFormAction<SaveState>(addAllotment, { ok: null });
+  const [escalating, setEscalating] = useState<string | null>(null);
   const [planId, setPlanId] = useState("");
   const [start, setStart] = useState(defaultStart);
   const [end, setEnd] = useState("");
@@ -117,13 +123,20 @@ export function Allotments({
           </TableHeader>
           <TableBody>
             {rows.map((r) => (
-              <TableRow key={r.id}>
+              <Fragment key={r.id}>
+              <TableRow>
                 <TableCell>
                   <div className="font-semibold">{r.planName}</div>
                   <div className="text-xs text-muted-foreground">
                     {r.propertyName} · from {dmy(r.startDate)}
                     {r.note && ` · ${r.note}`}
                   </div>
+                  {r.escalationPct > 0 && r.escalationStart && (
+                    <div className="text-xs font-semibold text-accent-foreground">
+                      +{r.escalationPct}% from {dmy(r.escalationStart)}
+                      {r.escalationEvery > 0 ? `, then every ${r.escalationEvery} months` : ""}
+                    </div>
+                  )}
                   {r.seatNames.length > 0 && (
                     <div className="mt-1 flex flex-wrap gap-1">
                       {r.seatNames.map((n) => (
@@ -141,6 +154,15 @@ export function Allotments({
                 <TableCell>{status(r)}</TableCell>
                 <TableCell>
                   <div className="flex justify-end gap-1">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      title="Rent escalation"
+                      aria-label={`Escalation for ${r.planName}`}
+                      onClick={() => setEscalating(escalating === r.id ? null : r.id)}
+                    >
+                      <TrendingUp />
+                    </Button>
                     {(!r.endDate || r.endDate >= today) && (
                       <Button
                         size="sm"
@@ -169,6 +191,21 @@ export function Allotments({
                   </div>
                 </TableCell>
               </TableRow>
+              {escalating === r.id && (
+                <TableRow>
+                  <TableCell colSpan={7}>
+                    <EscalationForm
+                      allotmentId={r.id}
+                      pct={r.escalationPct}
+                      start={r.escalationStart}
+                      every={r.escalationEvery}
+                      defaultStart={nextYear(r.startDate)}
+                      onDone={() => setEscalating(null)}
+                    />
+                  </TableCell>
+                </TableRow>
+              )}
+              </Fragment>
             ))}
           </TableBody>
         </Table>

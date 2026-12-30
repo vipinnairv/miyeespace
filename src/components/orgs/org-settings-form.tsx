@@ -147,6 +147,15 @@ export function OrgSettingsForm({ org, asCommander = false }: { org: Tables<"org
         <Field id="invoicePrefix" label="Invoice number prefix" hint="Issued invoices are numbered PREFIX/2026-27/0001.">
           <Input id="invoicePrefix" name="invoicePrefix" maxLength={12} required pattern="[A-Za-z0-9\-]{1,12}" defaultValue={org.invoice_prefix} />
         </Field>
+        <Field id="creditNotePrefix" label="Credit note prefix" hint="Own series: CN/2026-27/0001.">
+          <Input id="creditNotePrefix" name="creditNotePrefix" maxLength={12} required pattern="[A-Za-z0-9\-]{1,12}" defaultValue={org.credit_note_prefix} />
+        </Field>
+        <Field id="debitNotePrefix" label="Debit note prefix" hint="Own series: DN/2026-27/0001.">
+          <Input id="debitNotePrefix" name="debitNotePrefix" maxLength={12} required pattern="[A-Za-z0-9\-]{1,12}" defaultValue={org.debit_note_prefix} />
+        </Field>
+        <Field id="sacCode" label="SAC code" hint="Printed on invoices. 997212 = rental of non-residential property.">
+          <Input id="sacCode" name="sacCode" maxLength={8} pattern="\d{4,8}" required defaultValue={org.sac_code} />
+        </Field>
         <Field id="paymentTermsDays" label="Payment due after (days)" hint="Due date = invoice date + these days.">
           <Input id="paymentTermsDays" name="paymentTermsDays" type="number" min={0} max={90} required defaultValue={org.payment_terms_days} />
         </Field>
