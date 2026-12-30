@@ -1,0 +1,263 @@
+{
+ "width": 1800,
+ "height": 1100,
+ "seats": [
+  {
+   "unit": "Open Workstations",
+   "name": "WS_01",
+   "x": 130,
+   "y": 150,
+   "w": 120,
+   "h": 70
+  },
+  {
+   "unit": "Open Workstations",
+   "name": "WS_02",
+   "x": 280,
+   "y": 150,
+   "w": 120,
+   "h": 70
+  },
+  {
+   "unit": "Open Workstations",
+   "name": "WS_03",
+   "x": 430,
+   "y": 150,
+   "w": 120,
+   "h": 70
+  },
+  {
+   "unit": "Open Workstations",
+   "name": "WS_04",
+   "x": 580,
+   "y": 150,
+   "w": 120,
+   "h": 70
+  },
+  {
+   "unit": "Open Workstations",
+   "name": "WS_05",
+   "x": 730,
+   "y": 150,
+   "w": 120,
+   "h": 70
+  },
+  {
+   "unit": "Open Workstations",
+   "name": "WS_06",
+   "x": 880,
+   "y": 150,
+   "w": 120,
+   "h": 70
+  },
+  {
+   "unit": "Open Workstations",
+   "name": "WS_07",
+   "x": 130,
+   "y": 275,
+   "w": 120,
+   "h": 70
+  },
+  {
+   "unit": "Open Workstations",
+   "name": "WS_08",
+   "x": 280,
+   "y": 275,
+   "w": 120,
+   "h": 70
+  },
+  {
+   "unit": "Open Workstations",
+   "name": "WS_09",
+   "x": 430,
+   "y": 275,
+   "w": 120,
+   "h": 70
+  },
+  {
+   "unit": "Open Workstations",
+   "name": "WS_10",
+   "x": 580,
+   "y": 275,
+   "w": 120,
+   "h": 70
+  },
+  {
+   "unit": "Open Workstations",
+   "name": "WS_11",
+   "x": 730,
+   "y": 275,
+   "w": 120,
+   "h": 70
+  },
+  {
+   "unit": "Open Workstations",
+   "name": "WS_12",
+   "x": 880,
+   "y": 275,
+   "w": 120,
+   "h": 70
+  },
+  {
+   "unit": "Open Workstations",
+   "name": "WS_13",
+   "x": 130,
+   "y": 450,
+   "w": 120,
+   "h": 70
+  },
+  {
+   "unit": "Open Workstations",
+   "name": "WS_14",
+   "x": 280,
+   "y": 450,
+   "w": 120,
+   "h": 70
+  },
+  {
+   "unit": "Open Workstations",
+   "name": "WS_15",
+   "x": 430,
+   "y": 450,
+   "w": 120,
+   "h": 70
+  },
+  {
+   "unit": "Open Workstations",
+   "name": "WS_16",
+   "x": 580,
+   "y": 450,
+   "w": 120,
+   "h": 70
+  },
+  {
+   "unit": "Open Workstations",
+   "name": "WS_17",
+   "x": 730,
+   "y": 450,
+   "w": 120,
+   "h": 70
+  },
+  {
+   "unit": "Open Workstations",
+   "name": "WS_18",
+   "x": 880,
+   "y": 450,
+   "w": 120,
+   "h": 70
+  },
+  {
+   "unit": "Open Workstations",
+   "name": "WS_19",
+   "x": 130,
+   "y": 575,
+   "w": 120,
+   "h": 70
+  },
+  {
+   "unit": "Open Workstations",
+   "name": "WS_20",
+   "x": 280,
+   "y": 575,
+   "w": 120,
+   "h": 70
+  },
+  {
+   "unit": "Open Workstations",
+   "name": "WS_21",
+   "x": 430,
+   "y": 575,
+   "w": 120,
+   "h": 70
+  },
+  {
+   "unit": "Open Workstations",
+   "name": "WS_22",
+   "x": 580,
+   "y": 575,
+   "w": 120,
+   "h": 70
+  },
+  {
+   "unit": "Open Workstations",
+   "name": "WS_23",
+   "x": 730,
+   "y": 575,
+   "w": 120,
+   "h": 70
+  },
+  {
+   "unit": "Open Workstations",
+   "name": "WS_24",
+   "x": 880,
+   "y": 575,
+   "w": 120,
+   "h": 70
+  },
+  {
+   "unit": "Lift Off Cabins",
+   "name": "CAB_01",
+   "x": 1130,
+   "y": 110,
+   "w": 280,
+   "h": 190
+  },
+  {
+   "unit": "Lift Off Cabins",
+   "name": "CAB_02",
+   "x": 1450,
+   "y": 110,
+   "w": 280,
+   "h": 190
+  },
+  {
+   "unit": "Lift Off Cabins",
+   "name": "CAB_03",
+   "x": 1130,
+   "y": 340,
+   "w": 280,
+   "h": 190
+  },
+  {
+   "unit": "Lift Off Cabins",
+   "name": "CAB_04",
+   "x": 1450,
+   "y": 340,
+   "w": 280,
+   "h": 190
+  },
+  {
+   "unit": "Meeting Rooms",
+   "name": "Boardroom",
+   "x": 1130,
+   "y": 600,
+   "w": 380,
+   "h": 420,
+   "kind": "ROOM",
+   "space": "Boardroom",
+   "capacity": 12
+  },
+  {
+   "unit": "Meeting Rooms",
+   "name": "Meeting Room A",
+   "x": 1540,
+   "y": 600,
+   "w": 220,
+   "h": 230,
+   "kind": "ROOM",
+   "space": "Meeting Room A",
+   "capacity": 8
+  },
+  {
+   "unit": "Meeting Rooms",
+   "name": "Phone Booth",
+   "x": 1540,
+   "y": 860,
+   "w": 220,
+   "h": 160,
+   "kind": "ROOM",
+   "space": "Telephone Booth 1",
+   "capacity": 1
+  }
+ ]
+}

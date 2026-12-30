@@ -18,7 +18,7 @@ export default async function StartupsPage() {
   const supabase = await createClient();
   const today = todayIST();
   const [{ data: startups }, { data: usage }] = await Promise.all([
-    supabase.from("startups").select("*, cabin:spaces(name), users(count)").order("name"),
+    supabase.from("startups").select("*, cabin:spaces(name), users!users_startup_id_fkey(count)").order("name"),
     supabase.from("v_monthly_credit_summary").select("startup_id, balance").eq("period_month", monthStartIST()),
   ]);
   const balance = new Map((usage ?? []).map((u) => [u.startup_id, Number(u.balance)]));
@@ -71,6 +71,11 @@ export default async function StartupsPage() {
                     <div className="flex flex-col gap-1">
                       <ContractBadge status={contractStatus(s, today)} />
                       <span className="text-xs text-muted-foreground">until {formatDate(`${s.contract_end}T12:00:00+05:30`)}</span>
+                      {!s.lease_approved_at && (
+                        <Link href={`/admin/startups/${s.id}?tab=lease`} className="text-xs font-semibold text-danger hover:underline">
+                          Lease to approve
+                        </Link>
+                      )}
                     </div>
                   </TableCell>
                   <TableCell>{s.cabin?.name ?? <span className="text-muted-foreground">None</span>}</TableCell>

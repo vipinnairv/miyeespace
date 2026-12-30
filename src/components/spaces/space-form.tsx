@@ -178,6 +178,22 @@ export function SpaceForm({ space, properties }: { space?: Tables<"spaces">; pro
             Bookings need admin approval
           </label>
         )}
+        {!longTerm && (
+          <>
+            <label className="flex items-center gap-2.5 text-sm">
+              <input type="checkbox" name="startupsCanBook" defaultChecked={space?.startups_can_book ?? true} className="size-4 accent-primary" />
+              Startups can book it themselves (untick for admin-only, &ldquo;private&rdquo; rooms)
+            </label>
+            <label className="flex items-center gap-2.5 text-sm">
+              <input type="checkbox" name="outsidersAllowed" defaultChecked={space?.outsiders_allowed ?? true} className="size-4 accent-primary" />
+              Can be booked for outside parties
+            </label>
+            <label className="flex items-center gap-2.5 text-sm">
+              <input type="color" name="color" defaultValue={space?.color ?? "#0f766e"} aria-label="Calendar colour" className="h-6 w-10 cursor-pointer rounded border" />
+              Colour on the calendar
+            </label>
+          </>
+        )}
         <label className="flex items-center gap-2.5 text-sm">
           <input type="checkbox" name="isActive" defaultChecked={space?.is_active ?? true} className="size-4 accent-primary" />
           Open for use (untick to close it for maintenance)

@@ -149,13 +149,14 @@ export default async function SpaceDetailPage({
           creditValue,
           externalHourlyRate: space.external_hourly_rate === null ? null : Number(space.external_hourly_rate),
           externalMinHours: space.external_min_hours === null ? null : Number(space.external_min_hours),
+          outsidersAllowed: space.outsiders_allowed,
         }}
         startups={startups ?? []}
         date={date}
         busy={busy}
         nowMinutes={date === today ? nowMinutesIST() : null}
         balance={snapshot?.balance ?? 0}
-        role={space.is_active && profile.role !== "SUPER_ADMIN" ? profile.role : "VIEW"}
+        role={space.is_active && profile.role !== "SUPER_ADMIN" && (orgSide || space.startups_can_book) ? profile.role : "VIEW"}
       />
 
       {isAdmin && (

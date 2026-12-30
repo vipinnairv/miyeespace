@@ -37,13 +37,16 @@ Open http://127.0.0.1:3000 and sign in with a demo email and the password `Demo@
 | founder@vayu.test | Founder with 25 seats across two properties |
 | staff@miyeespace.test | Staff |
 
-Admins: Startups, Space inventory, Properties & pricing, Invoices and Room usage. Founders: Team, Credit ledger
-and Invoices. Everyone: Book a space, Booking calendar and My account.
+Admins: Startups (with Company & KYC, Lease, Rent & credits, Security deposit, Documents and Account tabs),
+Documents, Space inventory, Floors & seats, Properties & pricing, Invoices, Consumption, Payments, Room usage,
+Reports and Import from Excel. Founders: Documents, Team, Credit ledger and Invoices. Everyone: Book a space, Booking calendar and My account.
 
 Before going live, fill in your company details (address, contact email, Grievance Officer, founder note) in
 `src/lib/company.ts`; they appear on the About and legal pages.
 
 For the Reports pages and a busy calendar, add six months of history and this week's bookings: `node --env-file=.env.local scripts/seed-demo-history.mjs`.
+Then for a demo floor map (an illustrative plan with seats placed and allotted): `node --env-file=.env.local scripts/seed-demo-floors.mjs`.
+And for company, lease, deposit, credit terms and KYC documents on the demo startups: `node --env-file=.env.local scripts/seed-demo-tenants.mjs`.
 
 Sign-in link and password-reset emails land in Mailpit at http://127.0.0.1:54324.
 

@@ -103,6 +103,36 @@ column, "units in building", to seat plans; it keeps all data and is safe to run
 pricing**, set **Units in building** on each seat plan (e.g. 40 workstations, 3 North Star suites) so the Occupancy
 report can show vacant units and occupancy %.
 
+## Upgrading a live site to Floors & the Floor Map
+
+Run `supabase/upgrade-floors.sql` once in the SQL Editor **before** deploying the code (it adds buildings, floors,
+units, seats, seat-wise allotments and a `floor-plans` storage bucket; it keeps all data and is safe to run again).
+Then, as the organisation admin:
+
+1. **Floors & seats → Import from Excel:** upload the Sub-Units (and Units) listing from your current software, or add
+   buildings, floors, units and seats by hand. Seats whose type matches a seat plan name get that plan's rent.
+2. On each floor, **upload the floor plan** as PNG/JPG (export it from CAD first), then **Place seats on plan**. Use
+   "Fill an area with a unit" to lay out a whole hall of workstations in one drag.
+3. Allot named seats from each startup's page. Existing quantity-only allotments keep working as they are.
+
+## Upgrading a live site to tenants, documents, consumption, notes and payments
+
+Run `supabase/upgrade-floors.sql` first if you haven't, then `supabase/upgrade-tenants.sql` once in the SQL Editor
+**before** deploying the code. It adds company & lease details, rent escalation, security deposit schedules, KYC
+document checklists (with a private `tenant-documents` storage bucket), credit terms and discounts, consumption,
+manual invoices, credit / debit notes (their own number series) and payments. It keeps all data, marks the startups
+you already have as lease-approved, and is safe to run again. Then, as the organisation admin:
+
+1. **Import from Excel:** upload your tenant master (company details, PAN/TAN/CIN, contacts), meeting room settings
+   (rates, Public/Private, colour) and, if you want past charges, the consumption export. Tick "Check only" first.
+2. On each startup, fill in **Company & KYC** and **Lease**, then press **Approve lease**. Changing lease terms later
+   clears the approval so a second person can check it.
+3. **Documents:** review the checklist (Settings for each startup's needs; add your own document types). Founders
+   upload from their own Documents page.
+4. Month end: **Consumption → Push bookings to consumption**, add any other charges, then **Invoices → Make drafts**
+   (Contracted and Consumption), issue them and **Print all issued** to save the month as one PDF.
+5. Record what comes in on **Payments** (with TDS); each startup's **Account** tab shows its statement.
+
 ## Costs and limits to know
 
 - **Cloudflare Workers free plan:** 100,000 requests a day, but only 10 ms of CPU per request. Most pages wait on the

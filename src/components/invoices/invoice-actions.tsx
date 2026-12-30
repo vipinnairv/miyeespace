@@ -20,7 +20,7 @@ export function GenerateInvoicesForm({ month, defaultDate }: { month: string; de
         <Label htmlFor="type">Invoice type</Label>
         <Select id="type" name="type" defaultValue="CONTRACTED">
           <option value="CONTRACTED">Contracted: seat rent for the month</option>
-          <option value="USAGE">Usage: meeting rooms beyond free credits</option>
+          <option value="USAGE">Consumption: rooms beyond free credits and other charges</option>
         </Select>
       </div>
       <div className="flex flex-col gap-1.5">
