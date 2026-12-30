@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { CalendarClock, LayoutGrid, Map as MapIcon, Search, X, ZoomIn, ZoomOut } from "lucide-react";
-import { SEAT_KIND_SHORT, byName, colorFor, type SeatKind } from "@/lib/floors";
+import { SEAT_KIND_SHORT, byName, colorFor, seatLabelFont, type SeatKind } from "@/lib/floors";
+import { useImageAspect } from "@/hooks/use-image-aspect";
 import { cn, ddmmyyyy } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -57,6 +58,7 @@ export function FloorMap({
   const [hover, setHover] = useState<string | null>(null);
   const [pinned, setPinned] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
+  const { aspect, imgProps } = useImageAspect();
   // On a phone the plan is too small to read: open on the seat list.
   useEffect(() => {
     if (window.matchMedia("(max-width: 639px)").matches) setView("list");
@@ -221,9 +223,9 @@ export function FloorMap({
         {view === "plan" && planUrl ? (
           <div className="relative flex flex-col gap-2">
             <div className="overflow-auto rounded-lg border bg-white shadow-sm" onClick={(e) => e.target === e.currentTarget && setPinned(null)}>
-              <div className="relative select-none" style={{ width: `${zoom * 100}%` }}>
+              <div className="relative select-none" style={{ width: `${zoom * 100}%`, containerType: "inline-size" }}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- user-uploaded plan of any size */}
-                <img src={planUrl} alt="Floor plan" className="block w-full" draggable={false} onClick={() => setPinned(null)} />
+                <img src={planUrl} alt="Floor plan" className="block w-full" draggable={false} onClick={() => setPinned(null)} {...imgProps} />
                 {placed.map((s) => {
                   const p = s.pos!;
                   const l = look(s);
@@ -239,14 +241,23 @@ export function FloorMap({
                       onFocus={() => setHover(s.id)}
                       onClick={() => setPinned(s.id === pinned ? null : s.id)}
                       className={cn(
-                        "absolute flex items-center justify-center overflow-hidden rounded-[3px] border-[1.5px] text-[9px] leading-none font-bold transition-[opacity,transform,box-shadow]",
+                        "absolute flex items-center justify-center overflow-hidden rounded-[3px] border-[1.5px] leading-none font-bold transition-[opacity,transform,box-shadow]",
                         dim ? "opacity-15" : "opacity-100",
                         isActive ? "z-10 scale-110 shadow-lg ring-2 ring-accent" : "hover:z-10 hover:scale-105",
                         statusOf(s, busy) === "mine" && "ring-2 ring-accent",
                       )}
-                      style={{ left: `${p.x}%`, top: `${p.y}%`, width: `${p.w}%`, height: `${p.h}%`, background: l.bg, borderColor: l.border, color: l.text }}
+                      style={{
+                        left: `${p.x}%`,
+                        top: `${p.y}%`,
+                        width: `${p.w}%`,
+                        height: `${p.h}%`,
+                        background: l.bg,
+                        borderColor: l.border,
+                        color: l.text,
+                        fontSize: seatLabelFont(s.name, p.w, p.h, aspect),
+                      }}
                     >
-                      <span className="pointer-events-none truncate px-0.5">{s.name}</span>
+                      <span className="pointer-events-none whitespace-nowrap">{s.name}</span>
                     </button>
                   );
                 })}

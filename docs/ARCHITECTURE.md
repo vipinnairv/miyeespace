@@ -107,6 +107,13 @@ miyeespace/
   seats; `allotment_seats_no_overlap` (`EXCLUDE USING gist (seat_id WITH =, during WITH &&)`) stops one seat going to two
   startups on the same day, and a trigger keeps its dates in step with the allotment. `floor_occupancy()` returns who
   sits where on a date; founders and members see their own startup's name and "Occupied" for others.
+- **Plans from CAD and AI:** `src/lib/dxf.ts` reads ASCII DXF in the browser (lines, polylines with bulges, arcs,
+  circles, ellipses, splines, text, MTEXT, nested blocks with attributes, dimensions), draws the visible layers to a
+  3200 px PNG that is uploaded like any plan image, and turns seat-like labels into boxes (the smallest closed outline
+  around each label, else a box around the text). `detectSeatsWithAI` (`src/lib/actions/floor-ai.ts`) sends the plan
+  image to Claude with a structured-output schema and converts its pixel boxes back to % using the size Claude views
+  the image at (`src/lib/vision.ts`). Both feed one review step (`seat-review.tsx`): labels matching existing seats move
+  them; the rest are grouped by prefix and created by `createSeatsFromDrawing` after the admin confirms.
 - **No double bookings:** `bookings_no_overlap` is `EXCLUDE USING gist (space_id WITH =, during WITH &&)`
   over half-open `[start, end)` ranges, for live statuses only. Back-to-back bookings are fine, and
   rejected or cancelled bookings free the slot. Conflicts surface as SQLSTATE `23P01`.

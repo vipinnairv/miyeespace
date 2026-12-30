@@ -10,7 +10,8 @@ import { StatCard } from "@/components/credits/stat-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { StructureActions } from "@/components/floors/structure-forms";
-import { PlanUpload } from "@/components/floors/plan-upload";
+import { PlanSource } from "@/components/floors/plan-source";
+import { AiDetect } from "@/components/floors/ai-detect";
 import { AddSeatsForm, AddUnitForm, SeatManager } from "@/components/floors/seat-manager";
 
 export const metadata: Metadata = { title: "Floor" };
@@ -39,6 +40,9 @@ export default async function FloorPage({ params }: { params: Promise<{ floorId:
   const taken = rentable.filter((s) => occupant.has(s.id)).length;
   const placed = (seats ?? []).filter((s) => s.pos_x != null).length;
   const title = `${floor.building.name} · ${floor.name}`;
+  const reviewSeats = (seats ?? []).map((s) => ({ id: s.id, name: s.name, placed: s.pos_x != null }));
+  const reviewUnits = (units ?? []).map((u) => ({ id: u.id, name: u.name }));
+  const aiEnabled = !!process.env.ANTHROPIC_API_KEY;
 
   return (
     <>
@@ -77,7 +81,10 @@ export default async function FloorPage({ params }: { params: Promise<{ floorId:
       <Card>
         <CardHeader>
           <CardTitle>Floor plan</CardTitle>
-          <CardDescription>The drawing of this floor. After uploading, place each seat on it once; the floor map then shows who sits where.</CardDescription>
+          <CardDescription>
+            The drawing of this floor. Build it from the CAD drawing (DXF), which also places labelled seats, or upload an image and place seats by
+            hand or with AI. Seats can be moved, resized or added any time.
+          </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {floor.plan_url && (
@@ -89,7 +96,17 @@ export default async function FloorPage({ params }: { params: Promise<{ floorId:
               </span>
             </Link>
           )}
-          <PlanUpload floorId={floor.id} hasPlan={!!floor.plan_url} />
+          <PlanSource floorId={floor.id} hasPlan={!!floor.plan_url} seats={reviewSeats} units={reviewUnits} />
+          {floor.plan_url && (
+            <div className="rounded-lg border bg-muted/30 p-4">
+              <h3 className="mb-3 text-sm font-semibold">Find seats on the plan with AI</h3>
+              {aiEnabled ? (
+                <AiDetect floorId={floor.id} planUrl={floor.plan_url} seats={reviewSeats} units={reviewUnits} />
+              ) : (
+                <p className="text-sm text-muted-foreground">The AI seat finder isn&apos;t switched on for this site yet. Place seats with the plan editor meanwhile.</p>
+              )}
+            </div>
+          )}
         </CardContent>
       </Card>
 
