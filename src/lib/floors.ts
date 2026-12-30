@@ -66,3 +66,15 @@ export function rangesOverlap(aFrom: string, aTo: string | null, bFrom: string, 
 
 /** Natural sort for seat names: DBW_2 before DBW_10. */
 export const byName = new Intl.Collator("en", { numeric: true, sensitivity: "base" }).compare;
+
+/**
+ * Font size for a seat's name inside its box on the plan, so the whole name fits at any zoom. Boxes are sized in % of
+ * the plan, and the plan wrapper is a CSS container, so the size is in container units (cqw).
+ */
+export function seatLabelFont(name: string, w: number, h: number, aspect: number): string {
+  const chars = Math.max(name.length, 2);
+  // Width: about 0.62 em per character in bold UI text, with a little padding; height: one line at 80% of the box
+  const byWidth = (w * 0.9) / (chars * 0.62);
+  const byHeight = h * aspect * 0.8;
+  return `clamp(5px, ${Math.min(byWidth, byHeight).toFixed(3)}cqw, 15px)`;
+}

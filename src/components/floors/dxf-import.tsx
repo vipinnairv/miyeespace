@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { FileUp, Layers } from "lucide-react";
 import { uploadFloorPlan } from "@/lib/actions/floors";
-import { DxfError, extentOf, parseDxf, renderDrawing, SEAT_LABEL, seatBoxes, seatKey, type Drawing } from "@/lib/dxf";
+import { DxfError, extentOf, parseDxf, renderDrawing, SEAT_LABEL, seatBoxes, seatKey, type Drawing, type RenderStyle } from "@/lib/dxf";
 import { Button } from "@/components/ui/button";
 import { REVIEW_COLORS, reviewBoxes, SeatReviewPanel, useSeatReview, type Found, type ReviewSeat, type ReviewUnit } from "@/components/floors/seat-review";
 
@@ -21,6 +21,7 @@ export function DxfImport({ floorId, seats, units }: { floorId: string; seats: R
   const [reading, setReading] = useState(false);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [showText, setShowText] = useState(true);
+  const [renderStyle, setRenderStyle] = useState<RenderStyle>("clean");
   const [pending, start] = useTransition();
   const preview = useRef<HTMLCanvasElement>(null);
 
@@ -60,7 +61,7 @@ export function DxfImport({ floorId, seats, units }: { floorId: string; seats: R
     c.style.height = `${h}px`;
     const ctx = c.getContext("2d")!;
     ctx.scale(dpr, dpr);
-    renderDrawing(ctx, withoutSeatLabels, ext, w, h, visible, { text: showText, lineWidth: 1 });
+    renderDrawing(ctx, withoutSeatLabels, ext, w, h, visible, { text: showText, style: renderStyle });
     for (const o of reviewBoxes(review)) {
       const c = REVIEW_COLORS[o.tone];
       ctx.fillStyle = c.fill;
@@ -70,7 +71,7 @@ export function DxfImport({ floorId, seats, units }: { floorId: string; seats: R
       ctx.fillRect(...r);
       ctx.strokeRect(...r);
     }
-  }, [withoutSeatLabels, ext, visible, showText, review]);
+  }, [withoutSeatLabels, ext, visible, showText, renderStyle, review]);
 
   async function read(file: File) {
     setFileName(file.name);
@@ -88,7 +89,7 @@ export function DxfImport({ floorId, seats, units }: { floorId: string; seats: R
       const text = await file.text();
       await new Promise((r) => setTimeout(r, 0));
       const d = parseDxf(text);
-      setHidden(new Set(d.layers.filter((l) => HIDE_BY_DEFAULT.test(l.name)).map((l) => l.name)));
+      setHidden(new Set(d.layers.filter((l) => l.off || HIDE_BY_DEFAULT.test(l.name)).map((l) => l.name)));
       setDrawing(d);
     } catch (e) {
       toast.error(e instanceof DxfError ? e.message : "Couldn't read this drawing. Save it again as DXF (ASCII) and try once more.");
@@ -107,7 +108,7 @@ export function DxfImport({ floorId, seats, units }: { floorId: string; seats: R
       const canvas = document.createElement("canvas");
       canvas.width = w;
       canvas.height = h;
-      renderDrawing(canvas.getContext("2d")!, withoutSeatLabels, ext, w, h, visible, { text: showText });
+      renderDrawing(canvas.getContext("2d")!, withoutSeatLabels, ext, w, h, visible, { text: showText, style: renderStyle });
       let blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/png"));
       if (blob && blob.size > 5 * 1024 * 1024) blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.88));
       if (!blob) {
@@ -201,6 +202,10 @@ export function DxfImport({ floorId, seats, units }: { floorId: string; seats: R
               </div>
               <label className="mt-2 flex items-center gap-2">
                 <input type="checkbox" checked={showText} onChange={(e) => setShowText(e.target.checked)} /> Show room names and other text
+              </label>
+              <label className="mt-1 flex items-center gap-2">
+                <input type="checkbox" checked={renderStyle === "colour"} onChange={(e) => setRenderStyle(e.target.checked ? "colour" : "clean")} /> Keep the
+                drawing&apos;s colours
               </label>
             </section>
 

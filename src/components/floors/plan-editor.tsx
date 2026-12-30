@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from
 import { toast } from "sonner";
 import { Grid3x3, MousePointerClick, RotateCcw, Save, Search, Trash2, ZoomIn, ZoomOut } from "lucide-react";
 import { saveSeatPositions } from "@/lib/actions/floors";
-import { byName, type SeatKind } from "@/lib/floors";
+import { byName, seatLabelFont, type SeatKind } from "@/lib/floors";
+import { useImageAspect } from "@/hooks/use-image-aspect";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
@@ -31,6 +32,7 @@ export function PlanEditor({ floorId, planUrl, units, seats }: { floorId: string
   const [onlyUnplaced, setOnlyUnplaced] = useState(false);
   const [fillUnit, setFillUnit] = useState("");
   const [zoom, setZoom] = useState(1);
+  const { aspect, imgProps } = useImageAspect();
   const [drag, setDrag] = useState<Drag | null>(null);
   const [saving, startSave] = useTransition();
   const lastSize = useRef<{ w: number; h: number }>({ w: 2.5, h: 2.5 });
@@ -340,14 +342,14 @@ export function PlanEditor({ floorId, planUrl, units, seats }: { floorId: string
           <div
             ref={planRef}
             className={cn("relative touch-none select-none", (selected || fillUnit) && !drag ? "cursor-crosshair" : "")}
-            style={{ width: `${zoom * 100}%` }}
+            style={{ width: `${zoom * 100}%`, containerType: "inline-size" }}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={() => setDrag(null)}
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- user-uploaded plan of any size */}
-            <img src={planUrl} alt="Floor plan" className="block w-full" draggable={false} />
+            <img src={planUrl} alt="Floor plan" className="block w-full" draggable={false} {...imgProps} />
             {ordered.map((s) => {
               const p = pos.get(s.id);
               if (!p) return null;
@@ -359,7 +361,7 @@ export function PlanEditor({ floorId, planUrl, units, seats }: { floorId: string
                   data-seat={s.id}
                   title={s.name}
                   className={cn(
-                    "absolute flex cursor-move items-center justify-center overflow-hidden rounded-[3px] border text-[9px] leading-none font-bold text-slate-900",
+                    "absolute flex cursor-move items-center justify-center overflow-hidden rounded-[3px] border leading-none font-bold text-slate-900",
                     isSel ? "z-10 ring-2 ring-accent ring-offset-1" : "",
                   )}
                   style={{
@@ -369,9 +371,10 @@ export function PlanEditor({ floorId, planUrl, units, seats }: { floorId: string
                     height: `${p.h}%`,
                     background: `color-mix(in srgb, ${color} ${isSel ? 70 : 45}%, white)`,
                     borderColor: color,
+                    fontSize: seatLabelFont(s.name, p.w, p.h, aspect),
                   }}
                 >
-                  <span className="pointer-events-none truncate px-0.5">{s.name}</span>
+                  <span className="pointer-events-none whitespace-nowrap">{s.name}</span>
                   {isSel && <span data-handle="1" className="absolute right-0 bottom-0 size-2.5 cursor-se-resize rounded-tl-sm bg-accent" />}
                 </div>
               );

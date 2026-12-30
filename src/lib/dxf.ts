@@ -9,12 +9,28 @@
  */
 
 export type Pt = { x: number; y: number };
-export type Path = { layer: string; pts: Pt[]; closed: boolean };
-export type Label = { layer: string; text: string; x: number; y: number; height: number; rotation: number; cx: number; cy: number };
+/** color: CSS colour as drawn; weight: plot line weight in mm (null = default); fill: hatch / solid area. */
+export type Path = { layer: string; pts: Pt[]; closed: boolean; color: string; weight: number | null; fill?: "solid" | "pattern" };
+/** x, y: where the text is anchored, with align / baseline saying which point of the text that is. */
+export type Label = {
+  layer: string;
+  text: string;
+  x: number;
+  y: number;
+  height: number;
+  rotation: number;
+  cx: number;
+  cy: number;
+  color?: string;
+  align?: "left" | "center" | "right";
+  baseline?: "alphabetic" | "top" | "middle" | "bottom";
+};
 export type Drawing = {
   paths: Path[];
   labels: Label[];
-  layers: { name: string; count: number }[];
+  layers: { name: string; count: number; off: boolean }[];
+  /** True when the drawing sets its own line weights (else they're guessed from layer names). */
+  hasWeights: boolean;
 };
 
 type Pair = [number, string];
@@ -34,6 +50,27 @@ const apply = (m: M, p: Pt): Pt => ({ x: m[0] * p.x + m[2] * p.y + m[4], y: m[1]
 const rad = (deg: number) => (deg * Math.PI) / 180;
 
 export class DxfError extends Error {}
+
+/** AutoCAD Color Index → hex. 7 is "black on white". */
+export function aciColor(aci: number): string {
+  const fixed: Record<number, string> = { 1: "#ff0000", 2: "#ffff00", 3: "#00ff00", 4: "#00ffff", 5: "#0000ff", 6: "#ff00ff", 7: "#000000", 8: "#808080", 9: "#c0c0c0" };
+  if (fixed[aci]) return fixed[aci]!;
+  if (aci >= 250 && aci <= 255) {
+    const g = [51, 91, 132, 173, 214, 255][aci - 250]!.toString(16).padStart(2, "0");
+    return `#${g}${g}${g}`;
+  }
+  if (aci < 10 || aci > 249) return "#000000";
+  const hue = Math.floor((aci - 10) / 10) * 15;
+  const sub = (aci - 10) % 10;
+  const value = [1, 0.65, 0.5, 0.3, 0.15][Math.floor(sub / 2)]!;
+  const sat = sub % 2 === 0 ? 1 : 0.5;
+  const f = (n: number) => {
+    const k = (n + hue / 60) % 6;
+    return Math.round(255 * value * (1 - sat * Math.max(0, Math.min(k, 4 - k, 1))));
+  };
+  return `#${[f(5), f(3), f(1)].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+}
+const trueColor = (v: number) => `#${(v & 0xffffff).toString(16).padStart(6, "0")}`;
 
 function pairsOf(text: string): Pair[] {
   if (text.startsWith("AutoCAD Binary DXF")) throw new DxfError("This is a binary DXF. Save it again as an ASCII DXF (AutoCAD: Save As → DXF, format ASCII).");
@@ -137,6 +174,70 @@ function bulgePts(a: Pt, b: Pt, bulge: number): Pt[] {
 /** Mirror for entities whose extrusion points down (common after MIRROR in AutoCAD). */
 const ocs = (e: Ent): M => (num(e, 230, 1) < 0 ? [-1, 0, 0, 1, 0, 0] : I);
 
+/** Boundary loops of a HATCH (polyline loops and line / arc / ellipse edges). */
+function hatchLoops(e: Ent): Pt[][] {
+  const ps = e.pairs;
+  let i = ps.findIndex((p) => p[0] === 91);
+  if (i < 0) return [];
+  const loops: Pt[][] = [];
+  const n = Number(ps[i]![1]);
+  i++;
+  const at = (code: number) => {
+    while (i < ps.length && ps[i]![0] !== code) i++;
+    return i < ps.length ? Number(ps[i++]![1]) : 0;
+  };
+  for (let l = 0; l < n && i < ps.length; l++) {
+    const flags = at(92);
+    const pts: Pt[] = [];
+    if (flags & 2) {
+      const bulged = at(72);
+      at(73);
+      const count = at(93);
+      const vs: { p: Pt; b: number }[] = [];
+      for (let k = 0; k < count; k++) {
+        const x = at(10), y = at(20);
+        const b = bulged && ps[i]?.[0] === 42 ? Number(ps[i++]![1]) : 0;
+        vs.push({ p: { x, y }, b });
+      }
+      if (vs.length) pts.push(vs[0]!.p);
+      for (let k = 0; k < vs.length; k++) pts.push(...bulgePts(vs[k]!.p, vs[(k + 1) % vs.length]!.p, vs[k]!.b));
+    } else {
+      const edges = at(93);
+      for (let k = 0; k < edges; k++) {
+        const type = at(72);
+        if (type === 1) {
+          const a = { x: at(10), y: at(20) }, b = { x: at(11), y: at(21) };
+          pts.push(a, b);
+        } else if (type === 2) {
+          const cx = at(10), cy = at(20), r = at(40), a0 = at(50), a1 = at(51), ccw = at(73);
+          const arc = ccw ? arcPts(cx, cy, r, a0, a1) : arcPts(cx, cy, r, 360 - a0, 360 - a1).map((p) => ({ x: p.x, y: 2 * cy - p.y }));
+          pts.push(...arc);
+        } else if (type === 3) {
+          const cx = at(10), cy = at(20), mx = at(11), my = at(21), ratio = at(40);
+          let t0 = rad(at(50)), t1 = rad(at(51));
+          at(73);
+          while (t1 <= t0) t1 += Math.PI * 2;
+          for (let q = 0; q <= 24; q++) {
+            const t = t0 + ((t1 - t0) * q) / 24;
+            pts.push({ x: cx + mx * Math.cos(t) - my * ratio * Math.sin(t), y: cy + my * Math.cos(t) + mx * ratio * Math.sin(t) });
+          }
+        } else if (type === 4) {
+          // Spline edge: use its control points
+          at(94);
+          const knots = at(95), ctrl = at(96);
+          for (let q = 0; q < knots; q++) at(40);
+          for (let q = 0; q < ctrl; q++) pts.push({ x: at(10), y: at(20) });
+        }
+      }
+    }
+    if (pts.length >= 3) loops.push(pts);
+    // Skip the source-object references of this loop
+    const refs = at(97);
+    for (let q = 0; q < refs; q++) at(330);
+  }
+  return loops;
+}
+
 type Blocks = Map<string, { base: Pt; ents: Ent[] }>;
 
 export function parseDxf(text: string): Drawing {
@@ -170,16 +271,47 @@ export function parseDxf(text: string): Drawing {
     }
   }
 
+  // Layer table: colour, line weight, and whether it's switched off or frozen in AutoCAD
+  const layerInfo = new Map<string, { color: string; weight: number | null; off: boolean }>();
+  for (const t of entitiesOf(sections.get("TABLES") ?? []).filter((e) => e.type === "LAYER")) {
+    const c = num(t, 62, 7);
+    const lw = num(t, 370, -3);
+    layerInfo.set(str(t, 2), {
+      color: t.pairs.some((p) => p[0] === 420) ? trueColor(num(t, 420)) : aciColor(Math.abs(c) || 7),
+      weight: lw >= 0 ? lw / 100 : null,
+      off: c < 0 || (num(t, 70) & 1) === 1,
+    });
+  }
+  let hasWeights = false;
+  type Style = { color: string; weight: number | null };
+  const styleOf = (e: Ent, layer: string, byBlock: Style): Style => {
+    const li = layerInfo.get(layer);
+    let color = li?.color ?? "#000000";
+    if (e.pairs.some((p) => p[0] === 420)) color = trueColor(num(e, 420));
+    else if (e.pairs.some((p) => p[0] === 62)) {
+      const c = num(e, 62);
+      color = c === 0 ? byBlock.color : c === 256 ? color : aciColor(Math.abs(c));
+    }
+    let weight = li?.weight ?? null;
+    if (e.pairs.some((p) => p[0] === 370)) {
+      const w = num(e, 370);
+      weight = w === -2 ? byBlock.weight : w === -1 ? weight : w >= 0 ? w / 100 : null;
+    }
+    if (weight != null) hasWeights = true;
+    return { color, weight };
+  };
+
   const paths: Path[] = [];
   const labels: Label[] = [];
   const LIMIT = 400_000; // points, to keep huge drawings responsive
   let total = 0;
-  const push = (layer: string, pts: Pt[], closed: boolean, m: M) => {
+  let cur: Style = { color: "#000000", weight: null };
+  const push = (layer: string, pts: Pt[], closed: boolean, m: M, fill?: "solid" | "pattern") => {
     if (pts.length < 2 || total > LIMIT) return;
     total += pts.length;
-    paths.push({ layer, pts: pts.map((p) => apply(m, p)), closed });
+    paths.push({ layer, pts: pts.map((p) => apply(m, p)), closed, color: cur.color, weight: cur.weight, ...(fill ? { fill } : {}) });
   };
-  const label = (layer: string, raw: string, local: Pt, height: number, rotation: number, width: number, m: M, anchor: "bl" | "center" | Pt) => {
+  const label = (layer: string, raw: string, local: Pt, height: number, rotation: number, width: number, m: M, anchor: "bl" | "center" | Pt, align: Label["align"] = "left", baseline: Label["baseline"] = "alphabetic") => {
     const text = raw.trim();
     if (!text || !Number.isFinite(local.x)) return;
     const p = apply(m, local);
@@ -193,14 +325,16 @@ export function parseDxf(text: string): Drawing {
       c = { x: local.x + (Math.cos(r) * width) / 2 - (Math.sin(r) * height) / 2, y: local.y + (Math.sin(r) * width) / 2 + (Math.cos(r) * height) / 2 };
     } else c = anchor;
     const cp = apply(m, c);
-    labels.push({ layer, text, x: p.x, y: p.y, height: height * s, rotation: ang, cx: cp.x, cy: cp.y });
+    labels.push({ layer, text, x: p.x, y: p.y, height: height * s, rotation: ang, cx: cp.x, cy: cp.y, color: cur.color, align, baseline });
   };
 
-  const walk = (list: Ent[], m: M, inherited: string, depth: number) => {
+  const walk = (list: Ent[], m: M, inherited: string, depth: number, byBlock: Style) => {
     for (const e of list) {
       let layer = str(e, 8, "0");
       if (layer === "0" && inherited) layer = inherited; // block contents on layer 0 take the insert's layer
       const mm = mul(m, ocs(e));
+      const style = styleOf(e, layer, byBlock);
+      cur = style;
       switch (e.type) {
         case "LINE":
           push(layer, [{ x: num(e, 10), y: num(e, 20) }, { x: num(e, 11), y: num(e, 21) }], false, mm);
@@ -262,7 +396,7 @@ export function parseDxf(text: string): Drawing {
         case "SOLID":
         case "3DFACE": {
           const p = [10, 11, 12, 13].map((c) => ({ x: num(e, c), y: num(e, c + 10) }));
-          push(layer, e.type === "SOLID" ? [p[0]!, p[1]!, p[3]!, p[2]!] : p, true, mm);
+          push(layer, e.type === "SOLID" ? [p[0]!, p[1]!, p[3]!, p[2]!] : p, true, mm, e.type === "SOLID" ? "solid" : undefined);
           break;
         }
         case "TEXT": {
@@ -281,7 +415,12 @@ export function parseDxf(text: string): Drawing {
             const dx = fx * w, dy = fy * h;
             anchor = { x: ins.x + Math.cos(rr) * dx - Math.sin(rr) * dy, y: ins.y + Math.sin(rr) * dx + Math.cos(rr) * dy };
           }
-          label(layer, t, { x: num(e, 10), y: num(e, 20) }, h, r, w, mm, anchor);
+          if (aligned && h72 !== 3 && h72 !== 5) {
+            // Draw from the alignment point with the matching text alignment
+            const align = h72 === 0 ? "left" : h72 === 2 ? "right" : "center";
+            const baseline = h72 === 4 ? "middle" : v73 === 3 ? "top" : v73 === 2 ? "middle" : v73 === 1 ? "bottom" : "alphabetic";
+            label(layer, t, ins, h, r, w, mm, anchor, align, baseline);
+          } else label(layer, t, { x: num(e, 10), y: num(e, 20) }, h, r, w, mm, anchor);
           break;
         }
         case "MTEXT": {
@@ -298,9 +437,12 @@ export function parseDxf(text: string): Drawing {
           const rr = rad(r);
           const ins = { x: num(e, 10), y: num(e, 20) };
           const c = { x: ins.x + Math.cos(rr) * dx - Math.sin(rr) * dy, y: ins.y + Math.sin(rr) * dx + Math.cos(rr) * dy };
-          // Draw from the top-left corner
-          const tl = { x: ins.x + Math.cos(rr) * (dx - w / 2) - Math.sin(rr) * (dy - h / 2), y: ins.y + Math.sin(rr) * (dx - w / 2) + Math.cos(rr) * (dy - h / 2) };
-          label(layer, t, tl, h, r, w, mm, c);
+          label(layer, t, ins, h, r, w, mm, c, (["left", "center", "right"] as const)[col], (["top", "middle", "bottom"] as const)[row]);
+          break;
+        }
+        case "HATCH": {
+          const solid = num(e, 70) === 1;
+          for (const loop of hatchLoops(e)) push(layer, loop, true, mm, solid ? "solid" : "pattern");
           break;
         }
         case "INSERT":
@@ -315,21 +457,21 @@ export function parseDxf(text: string): Drawing {
                 for (let ri = 0; ri < Math.min(rows, 100); ri++) {
                   const ox = ci * dc, oy = ri * dr;
                   const t: M = [Math.cos(r) * sx, Math.sin(r) * sx, -Math.sin(r) * sy, Math.cos(r) * sy, num(e, 10) + Math.cos(r) * ox - Math.sin(r) * oy, num(e, 20) + Math.sin(r) * ox + Math.cos(r) * oy];
-                  walk(block.ents, mul(mm, mul(t, [1, 0, 0, 1, -block.base.x, -block.base.y])), layer, depth + 1);
+                  walk(block.ents, mul(mm, mul(t, [1, 0, 0, 1, -block.base.x, -block.base.y])), layer, depth + 1, style);
                 }
-            } else walk(block.ents, mm, layer, depth + 1);
+            } else walk(block.ents, mm, layer, depth + 1, style);
           }
           // ATTRIBs are already in world (OCS) coordinates of the insert's parent
           for (const a of e.attribs ?? []) {
             if (num(a, 70) & 1) continue; // invisible
-            walk([{ ...a, type: "TEXT" }], m, layer, depth + 1);
+            walk([{ ...a, type: "TEXT" }], m, layer, depth + 1, style);
           }
           break;
         }
       }
     }
   };
-  walk(entitiesOf(ents), I, "", 0);
+  walk(entitiesOf(ents), I, "", 0, { color: "#000000", weight: null });
 
   const counts = new Map<string, number>();
   for (const p of paths) counts.set(p.layer, (counts.get(p.layer) ?? 0) + 1);
@@ -338,7 +480,8 @@ export function parseDxf(text: string): Drawing {
   return {
     paths,
     labels,
-    layers: [...counts].map(([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name)),
+    layers: [...counts].map(([name, count]) => ({ name, count, off: layerInfo.get(name)?.off ?? false })).sort((a, b) => a.name.localeCompare(b.name)),
+    hasWeights,
   };
 }
 
@@ -388,10 +531,11 @@ export type SeatSpot = { label: Label; box: { x: number; y: number; w: number; h
  * Where each label's seat is on the plan, in percent of the extent: the smallest
  * closed outline around the label (desk, cabin or room), else a box around the text.
  */
-export function seatBoxes(d: Drawing, labels: Label[], ext: Box, visible: (layer: string) => boolean): SeatSpot[] {
+export function seatBoxes(d: Drawing, labels: Label[], ext: Box, _visible?: (layer: string) => boolean): SeatSpot[] {
   const W = ext.maxX - ext.minX, H = ext.maxY - ext.minY;
   const outlines = d.paths
-    .filter((p) => p.closed && visible(p.layer) && p.pts.length >= 3)
+    // Room outlines on hidden layers (an architect's "area" layer is often switched off) still count
+    .filter((p) => p.closed && !p.fill && p.pts.length >= 3)
     .map((p) => {
       let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
       for (const q of p.pts) {
@@ -429,7 +573,36 @@ export function seatBoxes(d: Drawing, labels: Label[], ext: Box, visible: (layer
   });
 }
 
-/** Draw the visible drawing on a canvas (white background, dark lines, optional text). */
+/** Line weight (mm) guessed from the layer name, for drawings that don't set their own. */
+function guessWeight(layer: string): number {
+  const l = layer.toLowerCase();
+  if (/wall|wal|column|col|struct|outline|core/.test(l)) return 0.5;
+  if (/door|window|glaz|win|stair|partition|part/.test(l)) return 0.3;
+  if (/furn|equip|fix|fitting|chair|desk|plant|seat|sanit|plumb/.test(l)) return 0.18;
+  if (/dim|hatch|grid|anno|text|note/.test(l)) return 0.13;
+  return 0.25;
+}
+
+/** Darken a colour so it reads on white (yellow, cyan and light greys are unreadable as drawn). */
+function readable(hex: string): string {
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  if (lum > 0.55) {
+    const k = 0.55 / lum;
+    r = Math.round(r * k);
+    g = Math.round(g * k);
+    b = Math.round(b * k);
+  }
+  return `rgb(${r},${g},${b})`;
+}
+
+export type RenderStyle = "clean" | "colour";
+
+/**
+ * Draw the visible drawing on a canvas the way a plotted plan looks: heavy walls, light furniture, filled hatches,
+ * on white. "clean" is monochrome (best under coloured seat boxes); "colour" keeps the drawing's layer colours.
+ */
 export function renderDrawing(
   ctx: CanvasRenderingContext2D,
   d: Drawing,
@@ -437,36 +610,79 @@ export function renderDrawing(
   width: number,
   height: number,
   visible: (layer: string) => boolean,
-  opts: { text: boolean; lineWidth?: number },
+  opts: { text: boolean; style?: RenderStyle },
 ) {
+  const style = opts.style ?? "clean";
   const s = Math.min(width / (ext.maxX - ext.minX), height / (ext.maxY - ext.minY));
   const tx = (x: number) => (x - ext.minX) * s;
   const ty = (y: number) => (ext.maxY - y) * s;
+  // As if plotted on A3 (420 mm wide)
+  const pxPerMm = Math.max(width, height) / 420;
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, width, height);
-  ctx.strokeStyle = "#1e293b";
-  ctx.lineWidth = opts.lineWidth ?? Math.max(1, width / 1800);
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
-  ctx.beginPath();
-  for (const p of d.paths) {
-    if (!visible(p.layer)) continue;
+
+  const trace = (p: Path) => {
     ctx.moveTo(tx(p.pts[0]!.x), ty(p.pts[0]!.y));
     for (let i = 1; i < p.pts.length; i++) ctx.lineTo(tx(p.pts[i]!.x), ty(p.pts[i]!.y));
     if (p.closed) ctx.closePath();
+  };
+  const weightOf = (p: Path) => (d.hasWeights ? (p.weight ?? 0.25) : guessWeight(p.layer));
+  const colourOf = (p: Path, mm: number) => {
+    if (style === "colour") return readable(p.color);
+    return mm >= 0.35 ? "#111827" : mm >= 0.25 ? "#1f2937" : mm >= 0.18 ? "#475569" : "#64748b";
+  };
+
+  // 1. Fills: pattern hatches as a light tint, solid hatches (walls, columns) in full
+  const fills = d.paths.filter((p) => p.fill && visible(p.layer));
+  for (const kind of ["pattern", "solid"] as const) {
+    const groups = new Map<string, Path[]>();
+    for (const p of fills.filter((f) => f.fill === kind)) {
+      const c = style === "colour" ? readable(p.color) : kind === "solid" ? "#1f2937" : "#e5e7eb";
+      groups.set(c, [...(groups.get(c) ?? []), p]);
+    }
+    for (const [c, list] of groups) {
+      ctx.fillStyle = c;
+      ctx.globalAlpha = kind === "pattern" ? (style === "colour" ? 0.18 : 1) : 1;
+      ctx.beginPath();
+      list.forEach(trace);
+      ctx.fill("evenodd");
+    }
   }
-  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  // 2. Lines, thinnest first so walls sit on top
+  const groups = new Map<string, { w: number; c: string; list: Path[] }>();
+  for (const p of d.paths) {
+    if (p.fill || !visible(p.layer)) continue;
+    const mm = weightOf(p);
+    const w = Math.max(0.7, mm * pxPerMm);
+    const c = colourOf(p, mm);
+    const key = `${w.toFixed(2)}|${c}`;
+    const g = groups.get(key) ?? { w, c, list: [] };
+    g.list.push(p);
+    groups.set(key, g);
+  }
+  for (const g of [...groups.values()].sort((a, b) => a.w - b.w)) {
+    ctx.strokeStyle = g.c;
+    ctx.lineWidth = g.w;
+    ctx.beginPath();
+    g.list.forEach(trace);
+    ctx.stroke();
+  }
   if (!opts.text) return;
-  ctx.fillStyle = "#334155";
-  ctx.textBaseline = "alphabetic";
   for (const l of d.labels) {
     if (!visible(l.layer)) continue;
     const px = l.height * s;
     if (px < 5) continue;
+    ctx.fillStyle = style === "colour" && l.color ? readable(l.color) : "#334155";
     ctx.save();
     ctx.translate(tx(l.x), ty(l.y));
     ctx.rotate(-rad(l.rotation));
-    ctx.font = `${Math.min(px, 200)}px Arial, sans-serif`;
+    ctx.font = `600 ${Math.min(px, 200)}px "Segoe UI", Arial, sans-serif`;
+    ctx.textAlign = l.align ?? "left";
+    ctx.textBaseline = l.baseline ?? "alphabetic";
     ctx.fillText(l.text, 0, 0);
     ctx.restore();
   }

@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useImageAspect } from "@/hooks/use-image-aspect";
+import { seatLabelFont } from "@/lib/floors";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Sparkles, X } from "lucide-react";
@@ -12,6 +14,7 @@ import { REVIEW_COLORS, reviewBoxes, SeatReviewPanel, useSeatReview, type Review
 export function AiDetect({ floorId, planUrl, seats, units }: { floorId: string; planUrl: string; seats: ReviewSeat[]; units: ReviewUnit[] }) {
   const router = useRouter();
   const [found, setFound] = useState<AiFound[] | null>(null);
+  const { aspect, imgProps } = useImageAspect();
   const [finding, startFind] = useTransition();
   const [saving, startSave] = useTransition();
   const review = useSeatReview(found ?? [], seats, units);
@@ -54,14 +57,14 @@ export function AiDetect({ floorId, planUrl, seats, units }: { floorId: string; 
       </p>
       {found && (
         <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
-          <div className="relative overflow-hidden rounded-lg border bg-white">
+          <div className="relative overflow-hidden rounded-lg border bg-white" style={{ containerType: "inline-size" }}>
             {/* eslint-disable-next-line @next/next/no-img-element -- user-uploaded plan of any size */}
-            <img src={planUrl} alt="Plan with the seats the AI found" className="block w-full" />
+            <img src={planUrl} alt="Plan with the seats the AI found" className="block w-full" {...imgProps} />
             {reviewBoxes(review).map((o, i) => (
               <span
                 key={i}
                 title={o.text}
-                className="absolute flex items-center justify-center overflow-hidden border-[1.5px] text-[9px] font-semibold leading-none"
+                className="absolute flex items-center justify-center overflow-hidden border-[1.5px] font-semibold leading-none whitespace-nowrap"
                 style={{
                   left: `${o.box.x}%`,
                   top: `${o.box.y}%`,
@@ -70,6 +73,7 @@ export function AiDetect({ floorId, planUrl, seats, units }: { floorId: string; 
                   background: REVIEW_COLORS[o.tone].fill,
                   borderColor: REVIEW_COLORS[o.tone].stroke,
                   color: REVIEW_COLORS[o.tone].stroke,
+                  fontSize: seatLabelFont(o.text, o.box.w, o.box.h, aspect),
                 }}
               >
                 {o.text}
