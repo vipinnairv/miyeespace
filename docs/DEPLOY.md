@@ -103,6 +103,18 @@ column, "units in building", to seat plans; it keeps all data and is safe to run
 pricing**, set **Units in building** on each seat plan (e.g. 40 workstations, 3 North Star suites) so the Occupancy
 report can show vacant units and occupancy %.
 
+## Upgrading a live site to Floors & the Floor Map
+
+Run `supabase/upgrade-floors.sql` once in the SQL Editor **before** deploying the code (it adds buildings, floors,
+units, seats, seat-wise allotments and a `floor-plans` storage bucket; it keeps all data and is safe to run again).
+Then, as the organisation admin:
+
+1. **Floors & seats → Import from Excel:** upload the Sub-Units (and Units) listing from your current software, or add
+   buildings, floors, units and seats by hand. Seats whose type matches a seat plan name get that plan's rent.
+2. On each floor, **upload the floor plan** as PNG/JPG (export it from CAD first), then **Place seats on plan**. Use
+   "Fill an area with a unit" to lay out a whole hall of workstations in one drag.
+3. Allot named seats from each startup's page. Existing quantity-only allotments keep working as they are.
+
 ## Costs and limits to know
 
 - **Cloudflare Workers free plan:** 100,000 requests a day, but only 10 ms of CPU per request. Most pages wait on the

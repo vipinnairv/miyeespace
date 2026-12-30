@@ -7,6 +7,7 @@ import { contractStatus, getAvailableCabins, getTierDefaults } from "@/lib/queri
 import { TIER_LABEL } from "@/lib/domain";
 import { addMonths, formatCredits, formatMonth, monthStartIST, todayIST } from "@/lib/utils";
 import { formatRupees } from "@/lib/billing";
+import { byName, parseDateRange } from "@/lib/floors";
 import { Allotments } from "@/components/startups/allotments";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -41,6 +42,24 @@ export default async function StartupDetailPage({
       .order("start_date", { ascending: false }),
     supabase.rpc("startup_month_credits", { p_startup_id: startup.id, p_month: current }),
   ]);
+  const [{ data: seatRows }, { data: held }] = await Promise.all([
+    supabase
+      .from("seats")
+      .select("id, name, seat_plan_id, unit:units(name), floor:floors(name, level, building:buildings(name))")
+      .eq("is_active", true)
+      .not("seat_plan_id", "is", null),
+    supabase.from("allotment_seats").select("seat_id, allotment_id, during"),
+  ]);
+  const seatName = new Map((seatRows ?? []).map((s) => [s.id, s.name]));
+  const seatOptions = (seatRows ?? []).map((s) => ({
+    id: s.id,
+    name: s.name,
+    planId: s.seat_plan_id!,
+    place: `${s.floor?.building?.name ?? ""} · ${s.floor?.name ?? ""} · ${s.unit?.name ?? ""}`,
+    // Building, then floor level (ground first), then unit.
+    sort: `${s.floor?.building?.name ?? ""}|${String((s.floor?.level ?? 0) + 100).padStart(3, "0")}|${s.unit?.name ?? ""}`,
+    held: (held ?? []).filter((h) => h.seat_id === s.id).map((h) => parseDateRange(h.during as string)),
+  }));
   const today = todayIST();
   const activeRows = (allotments ?? []).filter((a) => a.start_date <= today && (!a.end_date || a.end_date >= today));
   const seatsNow = activeRows.reduce((s, a) => s + a.quantity * (a.plan?.seats ?? 0), 0);
@@ -138,7 +157,13 @@ export default async function StartupDetailPage({
               startDate: a.start_date,
               endDate: a.end_date,
               note: a.note,
+              seatNames: (held ?? [])
+                .filter((h) => h.allotment_id === a.id)
+                .map((h) => seatName.get(h.seat_id) ?? "")
+                .filter(Boolean)
+                .sort(byName),
             }))}
+            seats={seatOptions}
           />
         </CardContent>
       </Card>

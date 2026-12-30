@@ -51,6 +51,23 @@ export async function addAllotment(_prev: SaveState, formData: FormData): Promis
   const { data: plan } = await supabase.from("seat_plans").select("name, monthly_price").eq("id", v.seatPlanId).maybeSingle();
   if (!plan) return { ok: false, message: "Choose a seat plan from your properties." };
 
+  const seatIds = [...new Set(formData.getAll("seatIds").map(String))];
+  if (seatIds.length) {
+    if (seatIds.some((id) => !z.uuid().safeParse(id).success)) return { ok: false, message: "Pick seats from the list." };
+    const { error } = await supabase.rpc("allot_seats", {
+      p_startup_id: v.startupId,
+      p_seat_plan_id: v.seatPlanId,
+      p_seat_ids: seatIds,
+      p_monthly_price: v.monthlyPrice ?? Number(plan.monthly_price),
+      p_start: v.startDate,
+      p_end: v.endDate ?? undefined,
+      p_note: v.note ?? undefined,
+    });
+    if (error) return { ok: false, message: friendlyError(error) };
+    revalidatePath("/", "layout");
+    return { ok: true, message: `Allotted ${seatIds.length} × ${plan.name}.` };
+  }
+
   const { error } = await supabase.from("allotments").insert({
     org_id: caller.org_id!, // replaced from the startup by a trigger
     startup_id: v.startupId,

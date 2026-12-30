@@ -21,6 +21,8 @@ import {
   UserPlus,
   Users,
   Warehouse,
+  Layers,
+  Map as MapIcon,
 } from "lucide-react";
 import type { Enums } from "@/types/database.types";
 import { cn } from "@/lib/utils";
@@ -54,6 +56,7 @@ const NAV: NavItem[] = [
   // Everyone in an organisation
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ["ADMIN", "STAFF", "FOUNDER", "MEMBER"], hue: "blue" },
   { href: "/spaces", label: "Book a space", icon: MapPin, roles: ["ADMIN", "STAFF", "FOUNDER", "MEMBER"], hue: "teal" },
+  { href: "/floor-map", label: "Floor map", icon: MapIcon, roles: ["ADMIN", "STAFF", "FOUNDER", "MEMBER"], hue: "rose" },
   { href: "/calendar", label: "Booking calendar", icon: CalendarDays, roles: ["ADMIN", "STAFF", "FOUNDER", "MEMBER"], hue: "violet" },
   { href: "/bookings", label: "My bookings", icon: CalendarCheck, roles: ["STAFF", "FOUNDER", "MEMBER"], hue: "green" },
   // Startup side
@@ -67,6 +70,7 @@ const NAV: NavItem[] = [
   { href: "/admin/join-requests", label: "Join requests", icon: UserPlus, roles: ["ADMIN"], badgeKey: "joins", hue: "rose" },
   { href: "/admin/people", label: "People & access", icon: Users, roles: ["ADMIN"], hue: "teal" },
   { href: "/admin/spaces", label: "Space inventory", icon: Warehouse, roles: ["ADMIN"], hue: "blue" },
+  { href: "/admin/floors", label: "Floors & seats", icon: Layers, roles: ["ADMIN"], hue: "teal" },
   { href: "/admin/properties", label: "Properties & pricing", icon: Building, roles: ["ADMIN"], hue: "violet" },
   { href: "/admin/invoices", label: "Invoices", icon: FileText, roles: ["ADMIN"], hue: "rose" },
   { href: "/admin/billing", label: "Room usage", icon: Receipt, roles: ["ADMIN"], hue: "amber" },

@@ -9,10 +9,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      graphql: {
-        Args: { extensions?: Json; operationName?: string; query?: string; variables?: Json };
-        Returns: Json;
-      };
+      graphql: { Args: { extensions?: Json; operationName?: string; query?: string; variables?: Json }; Returns: Json };
     };
     Enums: {
       [_ in never]: never;
@@ -23,6 +20,50 @@ export type Database = {
   };
   public: {
     Tables: {
+      allotment_seats: {
+        Row: {
+          allotment_id: string;
+          during: unknown;
+          org_id: string;
+          seat_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          allotment_id: string;
+          during: unknown;
+          org_id: string;
+          seat_id: string;
+        };
+        Update: {
+          allotment_id?: string;
+          during?: unknown;
+          org_id?: string;
+          seat_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "allotment_seats_allotment_id_fkey";
+            columns: ["allotment_id"];
+            isOneToOne: false;
+            referencedRelation: "allotments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "allotment_seats_org_id_fkey";
+            columns: ["org_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "allotment_seats_seat_id_fkey";
+            columns: ["seat_id"];
+            isOneToOne: false;
+            referencedRelation: "seats";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       allotments: {
         Row: {
           created_at: string;
@@ -200,6 +241,49 @@ export type Database = {
           },
         ];
       };
+      buildings: {
+        Row: {
+          created_at: string;
+          id: string;
+          name: string;
+          org_id: string;
+          property_id: string;
+          sort_order: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          name: string;
+          org_id: string;
+          property_id: string;
+          sort_order?: number;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          name?: string;
+          org_id?: string;
+          property_id?: string;
+          sort_order?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "buildings_org_id_fkey";
+            columns: ["org_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "buildings_property_id_fkey";
+            columns: ["property_id"];
+            isOneToOne: false;
+            referencedRelation: "properties";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       credit_ledger: {
         Row: {
           amount: number;
@@ -323,6 +407,61 @@ export type Database = {
           {
             foreignKeyName: "enquiries_organization_id_fkey";
             columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      floors: {
+        Row: {
+          building_id: string;
+          created_at: string;
+          id: string;
+          level: number;
+          name: string;
+          org_id: string;
+          plan_height: number | null;
+          plan_url: string | null;
+          plan_width: number | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          building_id: string;
+          created_at?: string;
+          id?: string;
+          level?: number;
+          name: string;
+          org_id: string;
+          plan_height?: number | null;
+          plan_url?: string | null;
+          plan_width?: number | null;
+          updated_at?: string;
+        };
+        Update: {
+          building_id?: string;
+          created_at?: string;
+          id?: string;
+          level?: number;
+          name?: string;
+          org_id?: string;
+          plan_height?: number | null;
+          plan_url?: string | null;
+          plan_width?: number | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "floors_building_id_fkey";
+            columns: ["building_id"];
+            isOneToOne: false;
+            referencedRelation: "buildings";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "floors_org_id_fkey";
+            columns: ["org_id"];
             isOneToOne: false;
             referencedRelation: "organizations";
             referencedColumns: ["id"];
@@ -725,6 +864,106 @@ export type Database = {
           },
         ];
       };
+      seats: {
+        Row: {
+          area_sqft: number | null;
+          capacity: number;
+          created_at: string;
+          description: string | null;
+          floor_id: string;
+          id: string;
+          is_active: boolean;
+          kind: string;
+          name: string;
+          org_id: string;
+          pos_h: number | null;
+          pos_w: number | null;
+          pos_x: number | null;
+          pos_y: number | null;
+          seat_plan_id: string | null;
+          space_id: string | null;
+          unit_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          area_sqft?: number | null;
+          capacity?: number;
+          created_at?: string;
+          description?: string | null;
+          floor_id: string;
+          id?: string;
+          is_active?: boolean;
+          kind?: string;
+          name: string;
+          org_id: string;
+          pos_h?: number | null;
+          pos_w?: number | null;
+          pos_x?: number | null;
+          pos_y?: number | null;
+          seat_plan_id?: string | null;
+          space_id?: string | null;
+          unit_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          area_sqft?: number | null;
+          capacity?: number;
+          created_at?: string;
+          description?: string | null;
+          floor_id?: string;
+          id?: string;
+          is_active?: boolean;
+          kind?: string;
+          name?: string;
+          org_id?: string;
+          pos_h?: number | null;
+          pos_w?: number | null;
+          pos_x?: number | null;
+          pos_y?: number | null;
+          seat_plan_id?: string | null;
+          space_id?: string | null;
+          unit_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "seats_floor_id_fkey";
+            columns: ["floor_id"];
+            isOneToOne: false;
+            referencedRelation: "floors";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "seats_org_id_fkey";
+            columns: ["org_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "seats_seat_plan_id_fkey";
+            columns: ["seat_plan_id"];
+            isOneToOne: false;
+            referencedRelation: "seat_plans";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "seats_space_id_fkey";
+            columns: ["space_id"];
+            isOneToOne: false;
+            referencedRelation: "spaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "seats_unit_id_fkey";
+            columns: ["unit_id"];
+            isOneToOne: false;
+            referencedRelation: "units";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       spaces: {
         Row: {
           capacity: number;
@@ -883,6 +1122,52 @@ export type Database = {
           },
         ];
       };
+      units: {
+        Row: {
+          color: string | null;
+          created_at: string;
+          description: string | null;
+          floor_id: string;
+          id: string;
+          name: string;
+          org_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          color?: string | null;
+          created_at?: string;
+          description?: string | null;
+          floor_id: string;
+          id?: string;
+          name: string;
+          org_id: string;
+        };
+        Update: {
+          color?: string | null;
+          created_at?: string;
+          description?: string | null;
+          floor_id?: string;
+          id?: string;
+          name?: string;
+          org_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "units_floor_id_fkey";
+            columns: ["floor_id"];
+            isOneToOne: false;
+            referencedRelation: "floors";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "units_org_id_fkey";
+            columns: ["org_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       users: {
         Row: {
           created_at: string;
@@ -1022,6 +1307,18 @@ export type Database = {
     };
     Functions: {
       add_starter_spaces: { Args: { p_org: string }; Returns: undefined };
+      allot_seats: {
+        Args: {
+          p_end?: string;
+          p_monthly_price: number;
+          p_note?: string;
+          p_seat_ids: string[];
+          p_seat_plan_id: string;
+          p_start: string;
+          p_startup_id: string;
+        };
+        Returns: string;
+      };
       cancel_booking: {
         Args: { p_booking_id: string; p_reason?: string };
         Returns: {
@@ -1097,15 +1394,20 @@ export type Database = {
         };
       };
       credit_balance: { Args: { p_month: string; p_startup_id: string }; Returns: number };
-      current_app_role: {
-        Args: Record<PropertyKey, never>;
-        Returns: Database["public"]["Enums"]["user_role"];
-      };
+      current_app_role: { Args: Record<PropertyKey, never>; Returns: Database["public"]["Enums"]["user_role"] };
       current_org_id: { Args: Record<PropertyKey, never>; Returns: string };
       current_startup_id: { Args: Record<PropertyKey, never>; Returns: string };
-      ensure_monthly_allocation: {
-        Args: { p_month: string; p_startup_id: string };
-        Returns: undefined;
+      ensure_monthly_allocation: { Args: { p_month: string; p_startup_id: string }; Returns: undefined };
+      floor_occupancy: {
+        Args: { p_date: string; p_floor_id: string };
+        Returns: {
+          end_date: string;
+          is_mine: boolean;
+          seat_id: string;
+          start_date: string;
+          startup_id: string;
+          startup_name: string;
+        }[];
       };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
@@ -1146,10 +1448,7 @@ export type Database = {
         };
       };
       ist_month: { Args: { ts: string }; Returns: string };
-      org_tier_credits: {
-        Args: { p_org: string; t: Database["public"]["Enums"]["incubation_tier"] };
-        Returns: number;
-      };
+      org_tier_credits: { Args: { p_org: string; t: Database["public"]["Enums"]["incubation_tier"] }; Returns: number };
       property_seat_credits: {
         Args: {
           p_property: Omit<
@@ -1204,10 +1503,7 @@ export type Database = {
         };
       };
       startup_month_credits: { Args: { p_month: string; p_startup_id: string }; Returns: number };
-      tier_default_credits: {
-        Args: { t: Database["public"]["Enums"]["incubation_tier"] };
-        Returns: number;
-      };
+      tier_default_credits: { Args: { t: Database["public"]["Enums"]["incubation_tier"] }; Returns: number };
     };
     Enums: {
       booking_status: "AUTO_APPROVED" | "PENDING_APPROVAL" | "APPROVED" | "REJECTED" | "CANCELLED";
@@ -1238,12 +1534,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never) = never,
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
@@ -1260,14 +1556,12 @@ export type Tables<
     : never;
 
 export type TablesInsert<
-  DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never) = never,
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Insert: infer I;
@@ -1283,14 +1577,12 @@ export type TablesInsert<
     : never;
 
 export type TablesUpdate<
-  DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never) = never,
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Update: infer U;
@@ -1306,14 +1598,12 @@ export type TablesUpdate<
     : never;
 
 export type Enums<
-  DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema["Enums"]
-    | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+  DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never) = never,
+    : never = never,
 > = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
@@ -1324,11 +1614,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never) = never,
+    : never = never,
 > = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
