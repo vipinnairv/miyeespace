@@ -16,6 +16,8 @@ import { CreditMeter } from "@/components/credits/credit-meter";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SiteFooterLinks } from "@/components/public/legal-links";
+import { HelpPanel } from "@/components/help/help-panel";
+import { COMPANY } from "@/lib/company";
 
 function initials(name: string) {
   return (
@@ -96,7 +98,13 @@ export default async function AppLayout({
             <div className="hidden min-w-0 flex-1 items-center gap-2 md:flex">
               {context}
             </div>
-            <div className="ml-auto flex items-center gap-6">
+            <div className="ml-auto flex items-center gap-4 md:gap-6">
+              {profile.role !== "SUPER_ADMIN" && (
+                <HelpPanel
+                  role={profile.role}
+                  supportEmail={isAdmin || profile.role === "STAFF" ? COMPANY.email : org?.contact_email}
+                />
+              )}
               {snapshot && (
                 <CreditMeter snapshot={snapshot} className="hidden sm:flex" />
               )}
