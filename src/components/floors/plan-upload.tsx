@@ -68,7 +68,9 @@ export function PlanUpload({ floorId, hasPlan }: { floorId: string; hasPlan: boo
       </form>
       <p className="text-xs text-muted-foreground">
         PNG, JPG or WEBP, up to 5 MB. From AutoCAD: <span className="font-semibold">Plot → PNG</span> or{" "}
-        <span className="font-semibold">Export → image</span>; from a PDF plan, save the page as PNG. A wide image (2000–4000 px) keeps seat labels sharp.
+        <span className="font-semibold">Export → image</span>; from a PDF plan, save the page as PNG. Only have a DWG and no CAD software? Free
+        converters (AutoCAD&apos;s own DWG TrueView, or an online CAD-to-JPG converter) can make the image; check you&apos;re allowed to upload the
+        drawing to them. A wide image (2000–4000 px) keeps seat labels sharp.
       </p>
     </div>
   );

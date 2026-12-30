@@ -341,3 +341,99 @@ export async function saveSeatPositions(floorId: string, positions: unknown): Pr
   revalidatePath("/", "layout");
   return { ok: true, message: `Positions saved for ${parsed.data.length} seat${parsed.data.length === 1 ? "" : "s"}.` };
 }
+
+// -----------------------------------------------------------------------------
+// Seats found in a CAD drawing
+// -----------------------------------------------------------------------------
+const boxSchema = {
+  x: z.number().min(0).max(100),
+  y: z.number().min(0).max(100),
+  w: z.number().min(0.2).max(100),
+  h: z.number().min(0.2).max(100),
+};
+const drawingSchema = z
+  .array(
+    z.object({
+      unitId: z.uuid().nullable(),
+      newUnit: z.string().trim().min(1).max(80).nullable(),
+      kind: z.enum(SEAT_KINDS),
+      seats: z.array(z.object({ name: z.string().trim().min(1).max(60), ...boxSchema })).min(1).max(1000),
+    }),
+  )
+  .min(1)
+  .max(50);
+
+const UNIT_COLORS = ["#2563eb", "#7c3aed", "#0d9488", "#e11d48", "#b45309", "#4f46e5", "#15803d", "#c026d3"];
+
+/** Create the seats a CAD drawing labels (WS_01, CAB_03 …), already placed on the plan. */
+export async function createSeatsFromDrawing(floorId: string, groups: unknown): Promise<ActionResult> {
+  const caller = await orgAdmin();
+  if (!caller) return { ok: false, message: "Admins only." };
+  const parsed = drawingSchema.safeParse(groups);
+  if (!parsed.success || !z.uuid().safeParse(floorId).success) return { ok: false, message: "Couldn't read the seats from the drawing." };
+  const supabase = await createClient();
+  const [{ data: floor }, { data: units }, { data: existing }] = await Promise.all([
+    supabase.from("floors").select("id").eq("id", floorId).maybeSingle(),
+    supabase.from("units").select("id, name").eq("floor_id", floorId),
+    supabase.from("seats").select("name").eq("floor_id", floorId),
+  ]);
+  if (!floor) return { ok: false, message: "Floor not found." };
+  const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const taken = new Set((existing ?? []).map((s) => key(s.name)));
+  const unitIds = new Map((units ?? []).map((u) => [u.id, u.id]));
+  const unitByName = new Map((units ?? []).map((u) => [u.name.toLowerCase(), u.id]));
+  const round = (n: number) => Math.round(n * 1000) / 1000;
+
+  let created = 0;
+  let skipped = 0;
+  let newUnits = 0;
+  for (const g of parsed.data) {
+    let unitId = g.unitId && unitIds.has(g.unitId) ? g.unitId : null;
+    if (!unitId && g.newUnit) {
+      unitId = unitByName.get(g.newUnit.toLowerCase()) ?? null;
+      if (!unitId) {
+        const { data: u, error } = await supabase
+          .from("units")
+          .insert({ org_id: caller.org_id!, floor_id: floorId, name: g.newUnit, color: UNIT_COLORS[(unitByName.size + newUnits) % UNIT_COLORS.length] })
+          .select("id")
+          .single();
+        if (error) return { ok: false, message: friendlyError(error) };
+        unitId = u.id;
+        unitByName.set(g.newUnit.toLowerCase(), u.id);
+        newUnits++;
+      }
+    }
+    if (!unitId) return { ok: false, message: "Choose a unit for each group of seats." };
+    const rows = g.seats
+      .filter((s) => {
+        const k = key(s.name);
+        if (taken.has(k)) {
+          skipped++;
+          return false;
+        }
+        taken.add(k);
+        return true;
+      })
+      .map((s) => ({
+        org_id: caller.org_id!,
+        floor_id: floorId,
+        unit_id: unitId,
+        name: s.name,
+        kind: g.kind,
+        capacity: g.kind === "ROOM" ? 6 : 1,
+        pos_x: round(s.x),
+        pos_y: round(s.y),
+        pos_w: round(s.w),
+        pos_h: round(s.h),
+      }));
+    if (!rows.length) continue;
+    const { error } = await supabase.from("seats").insert(rows);
+    if (error) return { ok: false, message: friendlyError(error) };
+    created += rows.length;
+  }
+  revalidatePath("/", "layout");
+  const parts = [`${created} seat${created === 1 ? "" : "s"} created from the drawing`];
+  if (newUnits) parts.push(`${newUnits} new unit${newUnits === 1 ? "" : "s"}`);
+  if (skipped) parts.push(`${skipped} already existed`);
+  return { ok: true, message: parts.join(", ") + "." };
+}

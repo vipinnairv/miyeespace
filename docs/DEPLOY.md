@@ -111,8 +111,12 @@ Then, as the organisation admin:
 
 1. **Floors & seats → Import from Excel:** upload the Sub-Units (and Units) listing from your current software, or add
    buildings, floors, units and seats by hand. Seats whose type matches a seat plan name get that plan's rent.
-2. On each floor, **upload the floor plan** as PNG/JPG (export it from CAD first), then **Place seats on plan**. Use
-   "Fill an area with a unit" to lay out a whole hall of workstations in one drag.
+2. On each floor, make the plan one of two ways:
+   - **From CAD drawing (DXF):** in AutoCAD, *Save As → AutoCAD DXF*, then choose the file. It is read in the browser:
+     pick the layers to show, and labels such as `WS_01`, `CAB-03` or `MR 1` (text or block attributes) become seats,
+     placed in the desk, cabin or room outline around them. Upload a new DXF any time; seats with the same names move.
+   - **From image (PNG/JPG):** upload an export of the plan, then **Place seats on plan** by hand ("Fill an area with a
+     unit" lays out a whole hall in one drag), or press **Find seats with AI** (see below).
 3. Allot named seats from each startup's page. Existing quantity-only allotments keep working as they are.
 
 ## Upgrading a live site to tenants, documents, consumption, notes and payments
@@ -133,11 +137,24 @@ you already have as lease-approved, and is safe to run again. Then, as the organ
    (Contracted and Consumption), issue them and **Print all issued** to save the month as one PDF.
 5. Record what comes in on **Payments** (with TDS); each startup's **Account** tab shows its statement.
 
+## Turning on the AI seat finder (optional)
+
+**Find seats with AI** sends a floor's plan image to Claude (Anthropic) and suggests a box for each desk, cabin and
+room, with the label written on it. Nothing is saved until an admin checks and saves. To turn it on:
+
+1. Get an API key at <https://platform.claude.com> (Settings → API keys) and add billing credit there.
+2. In Cloudflare: **Workers & Pages → miyeespace → Settings → Variables and secrets → Add**, type **Secret**, name
+   `ANTHROPIC_API_KEY`, paste the key, **Deploy**. The button appears on each floor that has a plan image.
+
+It uses the `claude-opus-5-6` model, which needs your Anthropic organisation's standard 30-day data retention (it
+isn't available under zero data retention). Each run costs roughly US$0.05–0.30 depending on the plan, billed by
+Anthropic. Plan images are sent to Anthropic only when an admin presses the button.
+
 ## Costs and limits to know
 
 - **Cloudflare Workers free plan:** 100,000 requests a day, but only 10 ms of CPU per request. Most pages wait on the
   database (which doesn't count), but if some pages show **Error 1102**, move to the Workers Paid plan.
-  The app's compressed size is about 1.6 MiB, inside the free plan's size limit.
+  The app's compressed size is about 2 MiB, inside the free plan's 3 MiB limit.
 - **Supabase free plan:** 500 MB database, plenty for this app. Free projects pause after about a week with no database
   activity (Supabase emails first; opening the project un-pauses it).
 - **Sign-in emails:** Supabase's built-in sender allows only a few per hour. Before inviting a whole cohort, add your
