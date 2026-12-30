@@ -14,6 +14,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StatCard } from "@/components/credits/stat-card";
 import { OverageBadge, StatusBadge } from "@/components/bookings/status-badge";
+import { SetupCard } from "@/components/setup/setup-card";
+import { getAdminSetup, getStartupSetup } from "@/lib/setup";
+import { ADMIN_STEPS, FOUNDER_STEPS, MEMBER_STEPS } from "@/lib/setup-steps";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -131,6 +134,8 @@ async function StartupDashboard({ profile }: { profile: Profile }) {
       .gte("ends_at", now),
     supabase.from("spaces").select("id, name, hourly_credit_cost, requires_approval").eq("is_bookable", true).eq("is_active", true).order("hourly_credit_cost"),
   ]);
+  const setup = await getStartupSetup(profile);
+  const founder = profile.role === "FOUNDER";
 
   return (
     <>
@@ -148,6 +153,13 @@ async function StartupDashboard({ profile }: { profile: Profile }) {
             </Link>
           </Button>
         }
+      />
+      <SetupCard
+        steps={founder ? FOUNDER_STEPS : MEMBER_STEPS}
+        auto={setup}
+        scope={`startup:${profile.startup_id}`}
+        userId={profile.id}
+        title={`Welcome to ${profile.organization?.name ?? "MiyeeSpace"}`}
       />
 
       <div className="grid gap-4 sm:grid-cols-3">
@@ -245,10 +257,12 @@ async function AdminDashboard({ profile }: { profile: Profile }) {
     supabase.from("v_overage_billable").select("overage_credits").eq("period_month", month),
   ]);
   const overageTotal = (overage ?? []).reduce((s, r) => s + Number(r.overage_credits), 0);
+  const setup = await getAdminSetup(profile);
 
   return (
     <>
       <PageHeader title={`${greeting()}, ${profile.full_name.split(" ")[0]}`} description={`Facility overview · ${formatDate(`${today}T12:00:00+05:30`)}`} />
+      <SetupCard steps={ADMIN_STEPS} auto={setup} scope={`admin:${profile.org_id}`} userId={profile.id} title="Set up your incubator" wizardHref="/admin/setup" />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Link href="/admin/approvals" className="rounded-lg">

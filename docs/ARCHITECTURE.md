@@ -173,3 +173,9 @@ miyeespace/
 - **Booking hours:** 08:00–21:00 IST in 30-minute slots, up to 90 days ahead (`src/lib/domain.ts`).
 - **RLS:** startups see only their own bookings and ledger. The availability calendar reads
   `v_space_busy_slots`, which shows times only, with no names or purposes.
+- **Setup guide and Help:** `src/lib/setup-steps.ts` lists the getting-started steps (admin, founder, member);
+  `src/lib/setup.ts` ticks them from the organisation's own data (RLS-scoped counts), so nothing extra is stored in
+  the database. Steps the app can't check (sharing the sign-in link), skips and "hide" are kept in the browser's
+  localStorage per user. `/admin/setup` is the step-by-step wizard; the dashboards show a progress card until it's
+  done or hidden. The **Help** button in the top bar (`src/components/help/help-panel.tsx`) shows short help for the
+  current page from `src/lib/help.ts`, matched by route and role; add an entry there for any new page.

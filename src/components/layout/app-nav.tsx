@@ -27,6 +27,7 @@ import {
   Wallet,
   FileUp,
   ReceiptText,
+  Rocket,
 } from "lucide-react";
 import type { Enums } from "@/types/database.types";
 import { cn } from "@/lib/utils";
@@ -69,6 +70,7 @@ const NAV: NavItem[] = [
   { href: "/documents", label: "Documents", icon: FolderCheck, roles: ["FOUNDER"], hue: "violet" },
   { href: "/team", label: "Team", icon: Users, roles: ["FOUNDER"], hue: "teal" },
   // Organisation admin side
+  { href: "/admin/setup", label: "Setup guide", icon: Rocket, roles: ["ADMIN"], hue: "amber" },
   { href: "/admin/approvals", label: "Approvals", icon: ClipboardCheck, roles: ["ADMIN"], badgeKey: "pending", hue: "amber" },
   { href: "/bookings", label: "All bookings", icon: CalendarCheck, roles: ["ADMIN"], hue: "green" },
   { href: "/admin/startups", label: "Startups", icon: Building2, roles: ["ADMIN"], hue: "violet" },
