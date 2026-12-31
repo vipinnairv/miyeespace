@@ -5,6 +5,8 @@ import { z } from "zod";
 import { getProfile } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { COMPANY } from "@/lib/company";
+import { enquiryEmail } from "@/lib/email-content";
+import { notifyOperator } from "@/lib/notify";
 import { ORG_TYPES } from "@/lib/domain";
 import type { ActionResult } from "@/lib/actions/bookings";
 
@@ -85,6 +87,7 @@ export async function submitEnquiry(_prev: EnquiryState, formData: FormData): Pr
     message: v.message,
   });
   if (error) return { ok: false, message: "We couldn't send your request. Please try again." };
+  notifyOperator((site) => enquiryEmail(v, site));
   return { ok: true, message: "Thank you! Your request has been received. You'll get a reply by email, usually within a few days." };
 }
 

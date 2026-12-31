@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { addDays, addMonths, monthStartIST } from "@/lib/utils";
 import type { Enums, Tables } from "@/types/database.types";
@@ -14,10 +15,10 @@ export type CreditSnapshot = {
  * This month's free-credit position. Allowances are posted lazily on the
  * month's first booking, so before then we show what will be allocated.
  */
-export async function getCreditSnapshot(
-  startup: Tables<"startups">,
-  month: string = monthStartIST(),
-): Promise<CreditSnapshot> {
+export const getCreditSnapshot = (startup: Tables<"startups">, month: string = monthStartIST()): Promise<CreditSnapshot> => loadSnapshot(startup, month);
+
+// Asked for by both the header and the page: one answer per request.
+const loadSnapshot = cache(async (startup: Tables<"startups">, month: string): Promise<CreditSnapshot> => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("v_monthly_credit_summary")
@@ -44,16 +45,16 @@ export async function getCreditSnapshot(
     allocated = Number(credits ?? startup.monthly_credits);
   }
   return { month, allocated, used: 0, balance: allocated };
-}
+});
 
-export async function getPendingApprovalCount(): Promise<number> {
+export const getPendingApprovalCount = cache(async (): Promise<number> => {
   const supabase = await createClient();
   const { count } = await supabase
     .from("bookings")
     .select("id", { count: "exact", head: true })
     .eq("status", "PENDING_APPROVAL");
   return count ?? 0;
-}
+});
 
 /** The organisation's default monthly credits for each tier. */
 export function getTierDefaults(org: Tables<"organizations">): Record<Enums<"incubation_tier">, number> {

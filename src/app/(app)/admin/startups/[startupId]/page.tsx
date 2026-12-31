@@ -46,7 +46,7 @@ export default async function StartupDetailPage({
   const today = todayIST();
   const current = monthStartIST();
 
-  const { data: approver } = startup.lease_approved_by
+  const { data: approver } = tab === "lease" && startup.lease_approved_by
     ? await supabase.from("users").select("full_name").eq("id", startup.lease_approved_by).maybeSingle()
     : { data: null };
 
