@@ -19,7 +19,14 @@ export default async function FloorMapPage({ searchParams }: { searchParams: Pro
   const isAdmin = profile.role === "ADMIN";
   const today = todayIST();
   const date = sp.date && isValidDate(sp.date) ? sp.date : today;
-  const floors = await listFloors();
+  // Founders and members open on the floor where their startup sits.
+  const findOwnFloor = async () => {
+    if (sp.floor || !profile.startup_id) return undefined;
+    const supabase = await createClient();
+    const { data } = await supabase.from("allotment_seats").select("seat:seats(floor_id)").limit(1);
+    return data?.[0]?.seat?.floor_id;
+  };
+  const [floors, ownFloor] = await Promise.all([listFloors(), findOwnFloor()]);
 
   if (!floors.length) {
     return (
@@ -45,17 +52,7 @@ export default async function FloorMapPage({ searchParams }: { searchParams: Pro
     );
   }
 
-  // Founders and members open on the floor where their startup sits.
-  let floorId = floors.find((f) => f.id === sp.floor)?.id;
-  if (!floorId && profile.startup_id) {
-    const supabase = await createClient();
-    const { data: mine } = await supabase
-      .from("allotment_seats")
-      .select("seat:seats(floor_id)")
-      .limit(1);
-    floorId = floors.find((f) => f.id === mine?.[0]?.seat?.floor_id)?.id;
-  }
-  const floor = floors.find((f) => f.id === floorId) ?? floors[0]!;
+  const floor = floors.find((f) => f.id === (sp.floor ?? ownFloor)) ?? floors[0]!;
   const isToday = date === today;
   const { units, seats, busyRooms } = await loadFloorMap(floor.id, date, isToday);
 

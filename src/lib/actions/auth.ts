@@ -7,15 +7,12 @@ import { createClient } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/auth/session";
 import { DEMO_BLOCKED, inDemo } from "@/lib/demo/guard";
 import { isDemoEmail } from "@/lib/demo/config";
+import { safeNext } from "@/lib/safe-next";
 
 export type LoginState = { status: "idle" | "sent" | "error"; message?: string; email?: string };
 
 const DEMO_SIGN_IN = "Sample accounts have no password or email. Open them from “Try the demo”.";
 const emailSchema = z.email("Enter a valid email address.");
-const safeNext = (raw: unknown) => {
-  const next = String(raw ?? "/dashboard");
-  return next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
-};
 
 /** Email + password sign-in. */
 export async function signInWithPassword(_prev: LoginState, formData: FormData): Promise<LoginState> {

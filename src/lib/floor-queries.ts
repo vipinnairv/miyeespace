@@ -48,22 +48,20 @@ export function floorLabel(f: Pick<FloorSummary, "buildingName" | "name">) {
 /** Everything the Floor Map shows for one floor on one date. */
 export async function loadFloorMap(floorId: string, date: string, isToday: boolean) {
   const supabase = await createClient();
-  const [{ data: units }, { data: seats }, { data: occupancy }] = await Promise.all([
+  const now = new Date().toISOString();
+  const [{ data: units }, { data: seats }, { data: occupancy }, busy] = await Promise.all([
     supabase.from("units").select("id, name, color").eq("floor_id", floorId).order("created_at"),
     supabase
       .from("seats")
       .select("id, name, unit_id, kind, space_id, capacity, is_active, description, pos_x, pos_y, pos_w, pos_h, plan:seat_plans(name)")
       .eq("floor_id", floorId),
     supabase.rpc("floor_occupancy", { p_floor_id: floorId, p_date: date }),
+    // Rooms in use right now, across the organisation; narrowed to this floor below.
+    isToday ? supabase.from("v_space_busy_slots").select("space_id").lte("starts_at", now).gt("ends_at", now) : null,
   ]);
   const occ = new Map((occupancy ?? []).map((o) => [o.seat_id, o]));
-  const spaceIds = (seats ?? []).map((s) => s.space_id).filter((id): id is string => !!id);
-  let busyRooms: string[] = [];
-  if (isToday && spaceIds.length) {
-    const now = new Date().toISOString();
-    const { data: busy } = await supabase.from("v_space_busy_slots").select("space_id").in("space_id", spaceIds).lte("starts_at", now).gt("ends_at", now);
-    busyRooms = [...new Set((busy ?? []).map((b) => b.space_id).filter((id): id is string => !!id))];
-  }
+  const onFloor = new Set((seats ?? []).map((s) => s.space_id));
+  const busyRooms = [...new Set((busy?.data ?? []).map((b) => b.space_id).filter((id): id is string => !!id && onFloor.has(id)))];
   return {
     units: (units ?? []).sort((a, b) => byName(a.name, b.name)),
     busyRooms,

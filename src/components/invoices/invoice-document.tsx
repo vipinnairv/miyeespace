@@ -49,7 +49,7 @@ export function InvoiceDocument({
         </div>
       </div>
       <div className="text-right">
-        <div className="text-lg font-bold uppercase tracking-wide">{title}</div>
+        <h1 className="text-lg font-bold uppercase tracking-wide">{title}</h1>
         <div className="font-mono">{inv.invoice_no ?? "Not yet numbered"}</div>
         {!note && <div className="mt-1 text-xs">{INVOICE_TYPE_LABEL[inv.invoice_type as InvoiceType]}</div>}
         {refNo && <div className="mt-1 text-xs">Against invoice {refNo}</div>}
