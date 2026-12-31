@@ -125,7 +125,7 @@ async function StartupDashboard({ profile }: { profile: Profile }) {
     .limit(5);
   if (profile.role === "MEMBER") upcomingQuery = upcomingQuery.eq("user_id", profile.id);
 
-  const [snapshot, { data: upcoming }, { count: pendingCount }, { data: spaces }] = await Promise.all([
+  const [snapshot, { data: upcoming }, { count: pendingCount }, { data: spaces }, setup] = await Promise.all([
     getCreditSnapshot(startup),
     upcomingQuery,
     supabase
@@ -134,8 +134,8 @@ async function StartupDashboard({ profile }: { profile: Profile }) {
       .eq("status", "PENDING_APPROVAL")
       .gte("ends_at", now),
     supabase.from("spaces").select("id, name, hourly_credit_cost, requires_approval").eq("is_bookable", true).eq("is_active", true).order("hourly_credit_cost"),
+    inDemo(profile) ? null : getStartupSetup(profile),
   ]);
-  const setup = await getStartupSetup(profile);
   const founder = profile.role === "FOUNDER";
 
   return (
@@ -155,7 +155,7 @@ async function StartupDashboard({ profile }: { profile: Profile }) {
           </Button>
         }
       />
-      {!inDemo(profile) && <SetupCard
+      {setup && <SetupCard
         steps={founder ? FOUNDER_STEPS : MEMBER_STEPS}
         auto={setup}
         scope={`startup:${profile.startup_id}`}
@@ -244,7 +244,8 @@ async function AdminDashboard({ profile }: { profile: Profile }) {
   const dayStart = istToISO(today, "00:00");
   const dayEnd = istToISO(addDays(today, 1), "00:00");
 
-  const [{ count: pendingCount }, { data: todays }, { data: usage }, { count: activeStartups }, { data: overage }] = await Promise.all([
+  // The setup checklist is fetched alongside the figures (and skipped in the demo, which hides it).
+  const [{ count: pendingCount }, { data: todays }, { data: usage }, { count: activeStartups }, { data: overage }, setup] = await Promise.all([
     supabase.from("bookings").select("id", { count: "exact", head: true }).eq("status", "PENDING_APPROVAL"),
     supabase
       .from("bookings")
@@ -256,14 +257,14 @@ async function AdminDashboard({ profile }: { profile: Profile }) {
     supabase.from("v_monthly_credit_summary").select("*").eq("period_month", month).order("balance"),
     supabase.from("startups").select("id", { count: "exact", head: true }).lte("contract_start", today).gte("contract_end", today),
     supabase.from("v_overage_billable").select("overage_credits").eq("period_month", month),
+    inDemo(profile) ? null : getAdminSetup(profile),
   ]);
   const overageTotal = (overage ?? []).reduce((s, r) => s + Number(r.overage_credits), 0);
-  const setup = await getAdminSetup(profile);
 
   return (
     <>
       <PageHeader title={`${greeting()}, ${profile.full_name.split(" ")[0]}`} description={`Facility overview · ${formatDate(`${today}T12:00:00+05:30`)}`} />
-      {!inDemo(profile) && <SetupCard steps={ADMIN_STEPS} auto={setup} scope={`admin:${profile.org_id}`} userId={profile.id} title="Set up your incubator" wizardHref="/admin/setup" />}
+      {setup && <SetupCard steps={ADMIN_STEPS} auto={setup} scope={`admin:${profile.org_id}`} userId={profile.id} title="Set up your incubator" wizardHref="/admin/setup" />}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Link href="/admin/approvals" className="rounded-lg">

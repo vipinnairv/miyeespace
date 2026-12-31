@@ -438,6 +438,30 @@ export function buildDemoPayload(origin: string) {
     const day = addDays(monthAgo(n), 17);
     liveBookings.push({ s: spaceId["Event Hall"], u: staffId, a: istAt(day, 16 * 60), b: istAt(day, 19 * 60), p: "Monthly community meetup", t: "APPROVED" });
   }
+  // The sample team member's own bookings, so their dashboard and "My bookings" aren't empty.
+  // Pushed last so they win any clash in dedupeOverlaps (which keeps later rows).
+  {
+    const kiran = demoUserId("member");
+    const nimbus = sById["nimbus"]!;
+    const weekday = (d: string) => ![0, 6].includes(new Date(`${d}T00:00:00Z`).getUTCDay());
+    const own = (room: string, day: string, from: number, mins: number, purpose: string) =>
+      liveBookings.push({ s: spaceId[room], k: nimbus.id, u: kiran, a: istAt(day, from), b: istAt(day, from + mins), p: purpose, t: "AUTO_APPROVED" });
+    for (let w = 1; w <= 8; w++) {
+      const day = addDays(today, -7 * w + 1);
+      if (weekday(day)) own(w % 2 ? "Phone Booth 1A" : "Phone Booth G1", day, 10 * 60, 30, w % 2 ? "Investor call" : "Vendor call");
+    }
+    const plan: [string, number, number, string][] = [
+      ["Meeting Room 1A", 11 * 60, 60, "Sprint planning"],
+      ["Phone Booth 1A", 15 * 60, 30, "Customer call"],
+      ["Meeting Room 1B", 14 * 60, 90, "Design review"],
+      ["Phone Booth G1", 10 * 60 + 30, 30, "Interview"],
+    ];
+    let day = today;
+    for (const [room, from, mins, purpose] of plan) {
+      do day = addDays(day, 1 + (purpose === "Customer call" ? 0 : 1)); while (!weekday(day));
+      own(room, day, from, mins, purpose);
+    }
+  }
   dedupeOverlaps(liveBookings);
 
   // ---- Invoices: rent for the last five months (issued), payments, a credit note
