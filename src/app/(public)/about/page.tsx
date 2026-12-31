@@ -70,7 +70,10 @@ export default function AboutPage() {
                 {initials || "?"}
               </span>
               <div>
-                <p className="text-lg font-bold">{c.maker.name}</p>
+                <p className="text-lg font-bold">
+                  {c.maker.name}
+                  {c.maker.affiliation && <span className="font-medium text-muted-foreground"> ({c.maker.affiliation})</span>}
+                </p>
                 <p className="text-sm text-muted-foreground">{c.maker.role}</p>
               </div>
             </div>
