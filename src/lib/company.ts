@@ -25,12 +25,8 @@ export const COMPANY = {
   /** Maker note on the About page; set name to an empty string to hide it. */
   maker: {
     name: "Vipin Nair",
-    role: "Maker of MiyeeSpace · Finance professional",
-    bio:
-      "Vipin works in finance, with more than fifteen years in accounting, tax and compliance. He is a salaried employee, " +
-      "not a business owner, and builds MiyeeSpace in his own time while learning software development. The idea came from " +
-      "seeing how incubators handle rooms, credits and invoices day to day. MiyeeSpace is his way of learning by building " +
-      "something useful for the incubation community, and improving it from the feedback of the people who use it.",
+    role: "Maker of MiyeeSpace",
+    bio: "Vipin works in finance and builds MiyeeSpace in his spare time while learning software development, improving it from the feedback of the people who use it.",
     linkedin: "https://www.linkedin.com/in/vipin-nair-22a789207/",
   },
   /** Date the legal pages were last changed. */

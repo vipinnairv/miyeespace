@@ -14,8 +14,7 @@ export default function TermsPage() {
       intro={
         <p>
           These terms explain the rules for using {c.product}. By signing in or using the service, you agree to them.
-          {c.product} is {c.nature}, maintained by {c.operator} as an individual. There is no company behind it, and it is
-          not run for profit.
+          {c.product} is {c.nature}, maintained by {c.operator}.
         </p>
       }
       sections={[
@@ -25,8 +24,7 @@ export default function TermsPage() {
           body: (
             <p>
               {c.product} is free software for incubators, co-working spaces and similar organisations to manage buildings,
-              seats, meeting rooms, free credits, invoices and reports. It is maintained by <strong>{c.operator}</strong>, an
-              individual, in his own time. An organisation&apos;s admins give access to their staff, startups and team members.
+              seats, meeting rooms, free credits, invoices and reports. It is maintained by <strong>{c.operator}</strong>. An organisation&apos;s admins give access to their staff, startups and team members.
               Access is by invitation only.
             </p>
           ),
@@ -81,11 +79,6 @@ export default function TermsPage() {
                 The only cost is for database storage and secure sign-in, which are provided by outside services. If an
                 organisation&apos;s usage goes beyond their free allowance, that cost is shared at actual cost, with no margin and
                 no profit, and only after it has been agreed with the organisation.
-              </li>
-              <li>
-                Anyone who likes {c.product} may support it voluntarily. {c.product} is not a company, trust or registered NGO, so
-                contributions are not tax-deductible and no tax receipt is issued. See the{" "}
-                <Link href="/refunds">Contributions &amp; cost-sharing policy</Link>.
               </li>
             </ul>
           ),

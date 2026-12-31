@@ -78,7 +78,6 @@ export default async function PublicLayout({ children }: { children: React.React
                   <a href={`mailto:${COMPANY.email}`} className="hover:text-white">{COMPANY.email}</a>
                 </li>
               )}
-              <li><Link href="/about#support" className="hover:text-white">Support the community →</Link></li>
               <li><Link href="/request-access" className="hover:text-white">Send an enquiry →</Link></li>
             </ul>
           </div>
