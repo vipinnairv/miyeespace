@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { cookies } from "next/headers";
+import { headers } from "next/headers";
+import { SIGNED_IN_HEADER } from "@/lib/supabase/proxy";
 import { Mail, MapPin } from "lucide-react";
 import { COMPANY, isPlaceholder } from "@/lib/company";
 import { Brand } from "@/components/layout/brand";
@@ -8,9 +9,9 @@ import { Button } from "@/components/ui/button";
 
 /** Shell for the public website: home, About and the legal pages. */
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
-  // Someone with a sign-in cookie (after trying the demo, say) gets a way back to the app.
-  // Only the cookie's presence is checked: no database call on public pages.
-  const signedIn = (await cookies()).getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"));
+  // Someone with a valid session (after trying the demo, say) gets a way back to the app.
+  // The middleware has already checked the session and passes the answer in a header.
+  const signedIn = (await headers()).get(SIGNED_IN_HEADER) === "1";
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       <div aria-hidden className="rainbow-bar h-1" />
