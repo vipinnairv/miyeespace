@@ -4,10 +4,13 @@ import type { Database } from "@/types/database.types";
 
 // Sign-in pages, the auth callback, organisation login/join pages (/o/<slug>) and the enquiry form.
 const PUBLIC_PATHS = ["/login", "/auth", "/o", "/request-access", "/about", "/privacy", "/terms", "/data-protection", "/cookies", "/refunds", "/demo"];
+/** Request header the middleware sets: "1" when the visitor has a valid session. */
+export const SIGNED_IN_HEADER = "x-miyeespace-signed-in";
 const isOrgLogin = (path: string) => /^\/o\/[^/]+\/?$/.test(path);
 
 /** Refreshes the Supabase session cookie and keeps signed-out users on /login. */
 export async function updateSession(request: NextRequest) {
+  request.headers.delete(SIGNED_IN_HEADER);
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient<Database>(
@@ -45,5 +48,12 @@ export async function updateSession(request: NextRequest) {
     url.search = "";
     return NextResponse.redirect(url);
   }
-  return response;
+  // Tell the page whether the session is valid, so the public header offers
+  // "Open dashboard" only when it will work (a cookie can outlive its session,
+  // for example after the daily demo rebuild).
+  const headers = new Headers(request.headers);
+  headers.set(SIGNED_IN_HEADER, signedIn ? "1" : "0");
+  const next = NextResponse.next({ request: { headers } });
+  response.cookies.getAll().forEach((c) => next.cookies.set(c));
+  return next;
 }
