@@ -104,7 +104,7 @@ export default async function FloorPage({ params }: { params: Promise<{ floorId:
                 <AiDetect floorId={floor.id} planUrl={floor.plan_url} seats={reviewSeats} units={reviewUnits} />
               ) : (
                 <p className="text-sm text-muted-foreground">
-                  Optional add-on: AI can mark the desks, cabins and rooms on a plan image for you. Ask Miyee Tech Labs if you&apos;d like it switched on.
+                  Optional add-on: AI can mark the desks, cabins and rooms on a plan image for you. Write to the MiyeeSpace team if you&apos;d like it switched on.
                   Until then, place seats in <b>Place seats on plan</b>.
                 </p>
               )}

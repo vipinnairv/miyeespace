@@ -21,6 +21,7 @@ export default async function PublicLayout({ children }: { children: React.React
           </Link>
           <nav aria-label="Site" className="ml-auto hidden items-center gap-6 text-sm md:flex">
             <Link href="/#features" className="text-muted-foreground hover:text-foreground">Features</Link>
+            <Link href="/about#pricing" className="text-muted-foreground hover:text-foreground">Pricing</Link>
             <Link href="/about" className="text-muted-foreground hover:text-foreground">About</Link>
             <Link href="/data-protection" className="text-muted-foreground hover:text-foreground">Your data</Link>
             <Link href="/demo" className="font-semibold text-primary hover:underline">Try the demo</Link>
@@ -68,7 +69,7 @@ export default async function PublicLayout({ children }: { children: React.React
           <div>
             <h2 className="mb-3 text-sm font-bold">Contact</h2>
             <ul className="flex flex-col gap-2 text-sm text-muted-foreground">
-              <li className="font-semibold text-white">{COMPANY.legalName}</li>
+              <li className="font-semibold text-white">{COMPANY.product}</li>
               {!isPlaceholder(COMPANY.address) && (
                 <li className="flex gap-2"><MapPin className="mt-0.5 size-4 shrink-0 text-amber-300" />{COMPANY.address}</li>
               )}
@@ -77,13 +78,14 @@ export default async function PublicLayout({ children }: { children: React.React
                   <a href={`mailto:${COMPANY.email}`} className="hover:text-white">{COMPANY.email}</a>
                 </li>
               )}
-              <li><Link href="/request-access" className="hover:text-white">Send us an enquiry →</Link></li>
+              <li><Link href="/about#support" className="hover:text-white">Support the community →</Link></li>
+              <li><Link href="/request-access" className="hover:text-white">Send an enquiry →</Link></li>
             </ul>
           </div>
         </div>
         <div className="border-t">
           <p className="mx-auto max-w-6xl px-4 py-4 text-xs text-muted-foreground sm:px-6">
-            © {new Date().getFullYear()} {COMPANY.legalName}. MiyeeSpace is a product of {COMPANY.legalName}.
+            © {new Date().getFullYear()} {COMPANY.product}. Free software, {COMPANY.nature}, maintained by {COMPANY.operator}.
           </p>
         </div>
       </footer>

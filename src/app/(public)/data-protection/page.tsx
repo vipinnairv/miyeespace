@@ -29,7 +29,7 @@ export default function DataProtectionPage() {
               <tbody>
                 <tr><th>Data Principal</th><td>You: the person the personal data is about.</td></tr>
                 <tr><th>Data Fiduciary</th><td>The organisation that decides why and how your data is used. For data your incubator enters, that is your incubator.</td></tr>
-                <tr><th>Data Processor</th><td>A business that handles data for a Data Fiduciary. {c.legalName} is the Data Processor for incubators using {c.product}.</td></tr>
+                <tr><th>Data Processor</th><td>Someone who handles data for a Data Fiduciary. {c.operator}, who runs {c.product}, is the Data Processor for incubators using it.</td></tr>
                 <tr><th>Consent Manager</th><td>A registered platform through which you can give, manage and withdraw consent.</td></tr>
                 <tr><th>Data Protection Board of India</th><td>The government body that hears complaints and can impose penalties under the Act.</td></tr>
               </tbody>
@@ -158,7 +158,7 @@ export default function DataProtectionPage() {
                 <li>Pass requests you receive about personal data to us when you need our help. We will help you reply on time.</li>
               </ul>
               <p>
-                Our <Link href="/terms">Terms of Service</Link> and your agreement with {c.legalName} set out how we process data for you.
+                Our <Link href="/terms">Terms of Service</Link> set out how we process data for you.
               </p>
             </>
           ),

@@ -74,7 +74,7 @@ export async function submitEnquiry(_prev: EnquiryState, formData: FormData): Pr
     message: v.message,
   });
   if (error) return { ok: false, message: "We couldn't send your request. Please try again." };
-  return { ok: true, message: "Thank you! We've received your request and will contact you within 2 working days." };
+  return { ok: true, message: "Thank you! Your request has been received. You'll get a reply by email, usually within a few days." };
 }
 
 const STATUSES = ["NEW", "CONTACTED", "CONVERTED", "DECLINED"] as const;
