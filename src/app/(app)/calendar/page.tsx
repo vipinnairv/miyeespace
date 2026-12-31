@@ -75,10 +75,31 @@ export default async function CalendarPage({
     to = addDays(monthEnd, (7 - weekday(monthEnd)) % 7);
   }
 
+  const fromIso = istToISO(from, "00:00");
+  const toIso = istToISO(to, "00:00");
+
   const supabase = await createClient();
-  const [{ data: spaces }, { data: properties }] = await Promise.all([
+  const [{ data: spaces }, { data: properties }, { data: detailed }, busy] = await Promise.all([
     supabase.from("spaces").select("id, name, property_id").eq("is_bookable", true).order("name"),
     supabase.from("properties").select("id, name").eq("is_active", true).order("created_at"),
+    // Details for bookings the viewer may see (admins: all; others: their own or their startup's).
+    supabase
+      .from("bookings")
+      .select("id, space_id, starts_at, ends_at, status, purpose, user_id, external_name, startup:startups(name), user:users!bookings_user_id_fkey(full_name)")
+      .in("status", LIVE_STATUSES)
+      .lt("starts_at", toIso)
+      .gt("ends_at", fromIso)
+      .order("starts_at")
+      .limit(2000),
+    // Everyone else's bookings: room and time only.
+    isAdmin
+      ? null
+      : supabase
+          .from("v_space_busy_slots")
+          .select("id, space_id, starts_at, ends_at, status")
+          .lt("starts_at", toIso)
+          .gt("ends_at", fromIso)
+          .limit(2000),
   ]);
   const property = sp.property && (properties ?? []).some((p) => p.id === sp.property) ? sp.property : "";
   const roomList = (spaces ?? []).filter((s) => !property || s.property_id === property);
@@ -86,18 +107,6 @@ export default async function CalendarPage({
   const color = new Map((spaces ?? []).map((s, i) => [s.id, PALETTE[i % PALETTE.length]!]));
   const roomName = new Map((spaces ?? []).map((s) => [s.id, s.name]));
 
-  const fromIso = istToISO(from, "00:00");
-  const toIso = istToISO(to, "00:00");
-
-  // Details for bookings the viewer may see (admins: all; others: their own or their startup's).
-  const { data: detailed } = await supabase
-    .from("bookings")
-    .select("id, space_id, starts_at, ends_at, status, purpose, user_id, external_name, startup:startups(name), user:users!bookings_user_id_fkey(full_name)")
-    .in("status", LIVE_STATUSES)
-    .lt("starts_at", toIso)
-    .gt("ends_at", fromIso)
-    .order("starts_at")
-    .limit(2000);
   const events = new Map<string, CalEvent>();
   for (const b of detailed ?? []) {
     events.set(b.id, {
@@ -112,28 +121,19 @@ export default async function CalendarPage({
       mine: b.user_id === profile.id,
     });
   }
-  if (!isAdmin) {
-    // Everyone else's bookings: room and time only.
-    const { data: busy } = await supabase
-      .from("v_space_busy_slots")
-      .select("id, space_id, starts_at, ends_at, status")
-      .lt("starts_at", toIso)
-      .gt("ends_at", fromIso)
-      .limit(2000);
-    for (const b of busy ?? []) {
-      if (!b.id || !b.space_id || !b.starts_at || !b.ends_at || !b.status || events.has(b.id)) continue;
-      events.set(b.id, {
-        id: b.id,
-        spaceId: b.space_id,
-        start: b.starts_at,
-        end: b.ends_at,
-        day: istDate(b.starts_at).split("-").reverse().join("-"),
-        status: b.status,
-        who: null,
-        purpose: null,
-        mine: false,
-      });
-    }
+  for (const b of busy?.data ?? []) {
+    if (!b.id || !b.space_id || !b.starts_at || !b.ends_at || !b.status || events.has(b.id)) continue;
+    events.set(b.id, {
+      id: b.id,
+      spaceId: b.space_id,
+      start: b.starts_at,
+      end: b.ends_at,
+      day: istDate(b.starts_at).split("-").reverse().join("-"),
+      status: b.status,
+      who: null,
+      purpose: null,
+      mine: false,
+    });
   }
   const list = [...events.values()].filter((e) => roomIds.has(e.spaceId)).sort((a, b) => a.start.localeCompare(b.start));
   const byDay = new Map<string, CalEvent[]>();

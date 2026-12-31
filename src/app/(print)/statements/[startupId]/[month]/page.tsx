@@ -59,7 +59,7 @@ export default async function StatementPage({ params }: { params: Promise<Params
             </div>
           </div>
           <div className="text-right">
-            <div className="text-lg font-bold uppercase tracking-wide">Statement</div>
+            <h1 className="text-lg font-bold uppercase tracking-wide">Statement</h1>
             <div className="font-mono">{s.number}</div>
             {s.provisional && <div className="mt-1 text-xs font-bold uppercase">Provisional: month in progress</div>}
           </div>

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getProfile } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { COMPANY } from "@/lib/company";
 import { ORG_TYPES } from "@/lib/domain";
 import type { ActionResult } from "@/lib/actions/bookings";
 
@@ -59,7 +60,17 @@ export async function submitEnquiry(_prev: EnquiryState, formData: FormData): Pr
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Check the form." };
   const v = parsed.data;
 
-  const { error } = await createAdminClient().from("enquiries").insert({
+  const admin = createAdminClient();
+  const since = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
+  const [mine, all] = await Promise.all([
+    admin.from("enquiries").select("id", { count: "exact", head: true }).eq("email", v.email).eq("status", "NEW").gte("created_at", since(24)),
+    admin.from("enquiries").select("id", { count: "exact", head: true }).gte("created_at", since(1)),
+  ]);
+  // A person may correct themselves a couple of times a day; a flood from a script is turned away.
+  if ((mine.count ?? 0) >= 3) return { ok: true, message: "We already have your request. You'll get a reply by email, usually within a few days." };
+  if ((all.count ?? 0) >= 30) return { ok: false, message: `We're getting a lot of requests right now. Please try again in an hour, or write to ${COMPANY.email}.` };
+
+  const { error } = await admin.from("enquiries").insert({
     org_name: v.orgName,
     org_type: v.orgType,
     city: v.city,
