@@ -25,7 +25,7 @@ export const COMPANY = {
   /** Maker note on the About page; set name to an empty string to hide it. */
   maker: {
     name: "Vipin Nair",
-    role: "Maker of MiyeeSpace",
+    role: "Builder of MiyeeSpace",
     /** Shown in brackets after the name; leave empty to hide. */
     affiliation: "CIIE / IIMA Ventures",
     bio: "Tech enthusiast and project manager bridging AI with FinTech. Experienced in managing cloud infrastructure, digital projects and enterprise ventures, with more than fifteen years in finance, accounting, tax and compliance.",
