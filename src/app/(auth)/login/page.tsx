@@ -69,6 +69,10 @@ export default async function LoginPage({
             <Link href="/request-access" className="font-semibold text-primary hover:underline">
               Request access
             </Link>
+            {" "}or{" "}
+            <Link href="/demo" className="font-semibold text-primary hover:underline">
+              try the demo
+            </Link>
           </p>
         </div>
         <SiteFooterLinks />

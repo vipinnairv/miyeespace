@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getProfile } from "@/lib/auth/session";
+import { DEMO_BLOCKED, inDemo } from "@/lib/demo/guard";
+import { DEMO } from "@/lib/demo/config";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { friendlyError } from "@/lib/errors";
@@ -34,6 +36,7 @@ function pathsToRevalidate(startupId: string) {
 
 /** Upload one or more files against a document type for a startup. */
 export async function uploadDocuments(_prev: SaveState, formData: FormData): Promise<SaveState> {
+  if (inDemo(await getProfile())) return fail(DEMO_BLOCKED);
   const startupId = formData.get("startupId");
   const typeId = formData.get("documentTypeId");
   if (!isId(startupId) || !isId(typeId)) return fail("Choose the document.");
@@ -100,6 +103,7 @@ export async function uploadDocuments(_prev: SaveState, formData: FormData): Pro
 
 export async function deleteDocumentFile(fileId: string): Promise<ActionResult> {
   if (!isId(fileId)) return { ok: false, message: "Unknown file." };
+  if (inDemo(await getProfile())) return { ok: false, message: DEMO_BLOCKED };
   const supabase = await createClient();
   const { data, error } = await supabase.from("document_files").delete().eq("id", fileId).select("path, startup_id");
   if (error) return { ok: false, message: friendlyError(error) };
@@ -118,7 +122,8 @@ export async function documentLink(fileId: string): Promise<{ ok: boolean; url?:
   if (!file) return { ok: false, message: "File not found." };
   const { data, error } = await createAdminClient()
     .storage.from(BUCKET)
-    .createSignedUrl(file.path, 120, { download: file.file_name });
+    // Demo files all open the one sample PDF.
+    .createSignedUrl(file.path.startsWith("demo/") ? DEMO.sampleDocument : file.path, 120, { download: file.file_name });
   if (error || !data) return { ok: false, message: "Couldn't open the file. Try again." };
   return { ok: true, url: data.signedUrl };
 }

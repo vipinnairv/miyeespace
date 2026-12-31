@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getProfile } from "@/lib/auth/session";
+import { DEMO_BLOCKED, inDemo } from "@/lib/demo/guard";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { friendlyError } from "@/lib/errors";
@@ -62,6 +63,9 @@ const spaceSchema = z
 export async function saveSpace(_prev: SaveState, formData: FormData): Promise<SaveState> {
   const caller = await getProfile();
   if (caller?.role !== "ADMIN" || !caller.is_active || !caller.org_id) return { ok: false, message: "Admins only." };
+  if (inDemo(caller) && (formData.getAll("photos").some((f) => f instanceof File && f.size > 0) || formData.getAll("removePhoto").length)) {
+    return { ok: false, message: "Adding or removing photos is turned off in the demo. Other changes to the room work." };
+  }
   const s = (k: string) => String(formData.get(k) ?? "");
 
   const parsed = spaceSchema.safeParse({

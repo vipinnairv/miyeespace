@@ -10,3 +10,8 @@ next-env.d.ts
 .open-next/
 .wrangler/
 .dev.vars
+
+# Demo plan render output
+scripts/demo/*.dxf
+scripts/demo/render.js
+scripts/demo/out/

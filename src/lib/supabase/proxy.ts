@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import type { Database } from "@/types/database.types";
 
 // Sign-in pages, the auth callback, organisation login/join pages (/o/<slug>) and the enquiry form.
-const PUBLIC_PATHS = ["/login", "/auth", "/o", "/request-access", "/about", "/privacy", "/terms", "/data-protection", "/cookies", "/refunds"];
+const PUBLIC_PATHS = ["/login", "/auth", "/o", "/request-access", "/about", "/privacy", "/terms", "/data-protection", "/cookies", "/refunds", "/demo"];
 const isOrgLogin = (path: string) => /^\/o\/[^/]+\/?$/.test(path);
 
 /** Refreshes the Supabase session cookie and keeps signed-out users on /login. */

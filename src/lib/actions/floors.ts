@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getProfile } from "@/lib/auth/session";
+import { DEMO_BLOCKED, inDemo } from "@/lib/demo/guard";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { friendlyError } from "@/lib/errors";
@@ -74,6 +75,7 @@ export async function saveFloor(_prev: SaveState, formData: FormData): Promise<S
 export async function deleteFloorOrBuilding(kind: "building" | "floor", id: string): Promise<ActionResult> {
   const caller = await orgAdmin();
   if (!caller) return { ok: false, message: "Admins only." };
+  if (inDemo(caller)) return { ok: false, message: "Deleting floors and buildings is turned off in the demo, so the next visitor still sees them." };
   if (!z.uuid().safeParse(id).success) return { ok: false, message: "Not found." };
   const supabase = await createClient();
   const floorIds =
@@ -100,6 +102,7 @@ const PLAN_TYPES: Record<string, string> = { "image/png": "png", "image/jpeg": "
 export async function uploadFloorPlan(_prev: SaveState, formData: FormData): Promise<SaveState> {
   const caller = await orgAdmin();
   if (!caller) return fail("Admins only.");
+  if (inDemo(caller)) return fail(DEMO_BLOCKED);
   const floorId = String(formData.get("floorId") ?? "");
   if (!z.uuid().safeParse(floorId).success) return fail("Unknown floor.");
   const supabase = await createClient();

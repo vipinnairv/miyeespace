@@ -179,3 +179,13 @@ miyeespace/
   localStorage per user. `/admin/setup` is the step-by-step wizard; the dashboards show a progress card until it's
   done or hidden. The **Help** button in the top bar (`src/components/help/help-panel.tsx`) shows short help for the
   current page from `src/lib/help.ts`, matched by route and role; add an entry there for any new page.
+- **Public demo ("Try the demo"):** `/demo` lets anyone open the *Demo Incubator* (slug `demo-incubator`, reserved)
+  as admin, staff, founder or member, with no sign-up. `src/lib/demo/build.ts` makes every row (10 made-up startups,
+  2 buildings × 3 floors with plans from `public/demo/plans/`, seats, allotments, six months of bookings, invoices,
+  payments, KYC); `ensureDemo` (`src/lib/demo/reset.ts`) sends them to the `demo_reset` function in one call when the
+  demo is more than 24 hours old, so the first visitor each day gets a fresh copy. Sign-in uses a one-time link made
+  on the server (`generateLink` + `verifyOtp`); the four sample accounts have fixed ids and no password. Inside the
+  demo (`inDemo(profile)`, `src/lib/demo/guard.ts`) password changes, adding or switching off people, approving join
+  requests, uploads (KYC, plans, photos, logo), the AI seat finder, organisation settings and deleting floors are
+  refused; `grantAccess` refuses the demo organisation too. Demo KYC files all open one sample PDF. The plans are
+  made by `scripts/demo/make_floor.py` (see its header to regenerate them).

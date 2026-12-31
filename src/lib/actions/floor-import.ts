@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getProfile } from "@/lib/auth/session";
+import { DEMO_BLOCKED, inDemo } from "@/lib/demo/guard";
 import { createClient } from "@/lib/supabase/server";
 import { friendlyError } from "@/lib/errors";
 import { parseCsv } from "@/lib/csv";
@@ -62,6 +63,7 @@ async function readTable(file: File): Promise<string[][] | string> {
 export async function importFloors(_prev: FloorImportState, formData: FormData): Promise<FloorImportState> {
   const caller = await getProfile();
   if (!(caller?.role === "ADMIN" && caller.is_active && caller.org_id)) return { ok: false, message: "Admins only." };
+  if (inDemo(caller)) return { ok: false, message: DEMO_BLOCKED };
   const propertyId = String(formData.get("propertyId") ?? "");
   if (!z.uuid().safeParse(propertyId).success) return { ok: false, message: "Choose a property." };
   const files = formData.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
