@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ExternalLink } from "lucide-react";
+import { Download, ExternalLink } from "lucide-react";
 import { requireOrgRole } from "@/lib/auth/session";
 import { getOrigin } from "@/lib/org";
 import { PageHeader } from "@/components/layout/page-header";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CopyLink } from "@/components/orgs/copy-link";
 import { OrgSettingsForm } from "@/components/orgs/org-settings-form";
@@ -40,6 +41,22 @@ export default async function OrgSettingsPage() {
       <Card>
         <CardContent className="pt-5">
           <OrgSettingsForm org={org} />
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Download backup</CardTitle>
+          <CardDescription>
+            All your records in one Excel file: startups, bookings, invoices, payments and the rest. Uploaded files (KYC
+            documents, photos, floor plans) are not included. It holds personal and financial details, so keep it safe.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button asChild variant="outline">
+            <a href="/api/backup" download>
+              <Download /> Download backup
+            </a>
+          </Button>
         </CardContent>
       </Card>
     </>

@@ -13,7 +13,7 @@
 -- =====================================================================
 
 -- 0. Clean up anything left from an earlier, partial run --------------
-drop table if exists public.payments, public.consumptions, public.credit_terms, public.document_files,
+drop table if exists public.activity_log, public.payments, public.consumptions, public.credit_terms, public.document_files,
   public.startup_documents, public.document_types, public.deposit_entries,
   public.allotment_seats, public.seats, public.units, public.floors, public.buildings,
   public.invoice_counters, public.invoices, public.allotments,
@@ -41,7 +41,7 @@ begin
         'add_default_document_types','apply_credit_terms','bookings_room_rules','consumptions_lock',
         'document_files_check','org_from_startup','organizations_seed_document_types','payments_check',
         'startup_base_credits','startup_term_credits','startups_lease_approval','sync_booking_consumptions',
-        'term_months')
+        'term_months','log_activity','clear_activity_log')
   loop
     execute 'drop function if exists ' || f.sig || ' cascade';
   end loop;
@@ -3048,6 +3048,182 @@ $$;
 
 revoke execute on function public.demo_reset(text, jsonb, interval) from public, anon, authenticated;
 grant execute on function public.demo_reset(text, jsonb, interval) to service_role;
+
+-- ===== supabase/migrations/20261231000000_activity_log.sql =====
+-- =============================================================================
+-- MiyeeSpace · Activity log
+-- Who changed what, and when, on money, contracts, people and settings.
+-- Written by triggers, so every route into the database is covered. Admins read
+-- their own organisation's log; nobody can edit it through the app.
+-- Safe to run more than once.
+-- =============================================================================
+create table if not exists public.activity_log (
+  id           bigint generated always as identity primary key,
+  org_id       uuid not null references public.organizations(id) on delete cascade,
+  at           timestamptz not null default now(),
+  actor_id     uuid,             -- null: done by the app itself (adding a sign-in, for example)
+  actor_name   text,             -- copied, so it survives the person leaving
+  action       text not null check (action in ('ADDED', 'CHANGED', 'REMOVED')),
+  entity       text not null,    -- table name
+  entity_id    uuid,
+  startup_id   uuid,
+  startup_name text,
+  label        text,
+  -- {"column": [old, new]}; [null, null] means "changed", for details not copied here
+  changes      jsonb not null default '{}'::jsonb
+);
+create index if not exists activity_log_org_at on public.activity_log (org_id, at desc, id desc);
+
+alter table public.activity_log enable row level security;
+drop policy if exists activity_log_admin_read on public.activity_log;
+create policy activity_log_admin_read on public.activity_log
+  for select to authenticated
+  using (org_id = (select public.current_org_id()) and (select public.is_admin()));
+revoke all on public.activity_log from anon, authenticated;
+grant select on public.activity_log to authenticated;
+
+create or replace function public.log_activity()
+returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  v_old   jsonb := case when tg_op <> 'INSERT' then to_jsonb(old) else '{}'::jsonb end;
+  v_new   jsonb := case when tg_op <> 'DELETE' then to_jsonb(new) else '{}'::jsonb end;
+  v_row   jsonb := case when tg_op = 'DELETE' then to_jsonb(old) else to_jsonb(new) end;
+  v_uid   uuid := auth.uid();
+  v_org   uuid := (case when tg_table_name = 'organizations' then v_row ->> 'id' else v_row ->> 'org_id' end)::uuid;
+  v_slug  text;
+  v_startup uuid;
+  v_changes jsonb := '{}'::jsonb;
+  -- Bookkeeping columns that say nothing to a reader
+  v_skip  constant text[] := array['id', 'org_id', 'created_at', 'updated_at', 'created_by', 'set_by', 'startup_id', 'invoice_id',
+    'booking_id', 'external_ref', 'lines', 'lease_approved_by', 'reviewed_by', 'reviewed_at', 'verified_by', 'logo_url',
+    'seat_plan_id', 'property_id', 'document_type_id', 'cabin_assigned', 'issued_at'];
+  -- Personal and company identifiers: the log says they changed, not what they are
+  v_private constant text[] := array['pan', 'tan', 'cin', 'gstin', 'email', 'contact_phone', 'contact_email', 'billing_email', 'billing_address',
+    'bill_to_address', 'bill_to_gstin', 'cc_emails', 'bcc_emails', 'poc_name', 'poc_email', 'poc_phone', 'poc_alt_phone',
+    'accounting_poc', 'collection_poc', 'address'];
+  k text;
+begin
+  -- Deleting a whole organisation removes its rows too: nothing left to log against.
+  select slug into v_slug from public.organizations where id = v_org;
+  if not found then return null; end if;
+  -- The daily rebuild of the public demo is not somebody's activity.
+  if v_uid is null and v_slug = 'demo-incubator' then return null; end if;
+
+  -- Drafts are remade freely; the log starts when an invoice is issued.
+  if tg_table_name = 'invoices'
+     and coalesce(v_old ->> 'status', 'DRAFT') = 'DRAFT' and coalesce(v_new ->> 'status', 'DRAFT') = 'DRAFT' then
+    return null;
+  end if;
+  -- Charges copied from bookings are refreshed by the app; people's own entries are logged.
+  if tg_table_name = 'consumptions' and v_row ->> 'source' = 'BOOKING'
+     and not (tg_op = 'UPDATE' and v_old -> 'chargeable' is distinct from v_new -> 'chargeable') then
+    return null;
+  end if;
+  -- Bookings: only decisions and cancellations.
+  if tg_table_name = 'bookings'
+     and (tg_op <> 'UPDATE' or v_old -> 'status' = v_new -> 'status') then
+    return null;
+  end if;
+
+  if tg_op = 'UPDATE' then
+    for k in select key from jsonb_object_keys(v_new) key loop
+      if k = any (v_skip) or v_old -> k is not distinct from v_new -> k then continue; end if;
+      v_changes := v_changes || jsonb_build_object(k,
+        case when k = any (v_private) then '[null, null]'::jsonb else jsonb_build_array(v_old -> k, v_new -> k) end);
+    end loop;
+    if v_changes = '{}'::jsonb then return null; end if;
+  end if;
+
+  v_startup := (case when tg_table_name = 'startups' then v_row ->> 'id' else v_row ->> 'startup_id' end)::uuid;
+  insert into public.activity_log (org_id, actor_id, actor_name, action, entity, entity_id, startup_id, startup_name, label, changes)
+  values (
+    v_org, v_uid,
+    (select full_name from public.users where id = v_uid),
+    case tg_op when 'INSERT' then 'ADDED' when 'DELETE' then 'REMOVED' else 'CHANGED' end,
+    tg_table_name, (v_row ->> 'id')::uuid, v_startup,
+    case when tg_table_name = 'startups' then v_row ->> 'name' else (select name from public.startups where id = v_startup) end,
+    left(case tg_table_name
+      when 'invoices'        then v_row ->> 'invoice_no'
+      when 'payments'        then concat_ws(' ', '₹' || (v_row ->> 'amount'), 'on', v_row ->> 'received_on', v_row ->> 'reference')
+      when 'deposit_entries' then concat_ws(' ', '₹' || (v_row ->> 'amount'), 'due', v_row ->> 'due_date')
+      when 'allotments'      then concat_ws(' ', v_row ->> 'quantity', '×', (select name from public.seat_plans where id = (v_row ->> 'seat_plan_id')::uuid),
+                                            'at ₹' || (v_row ->> 'monthly_price'))
+      when 'credit_terms'    then concat_ws(' ', v_row ->> 'kind', v_row ->> 'value')
+      when 'consumptions'    then concat_ws(' ', v_row ->> 'description', '₹' || (v_row ->> 'amount'))
+      when 'users'           then concat_ws(' ', v_row ->> 'full_name', '(' || lower(v_row ->> 'role') || ')')
+      when 'bookings'        then concat_ws(' ', (select name from public.spaces where id = (v_row ->> 'space_id')::uuid),
+                                            to_char((v_row ->> 'starts_at')::timestamptz at time zone 'Asia/Kolkata', 'DD-MM-YYYY HH24:MI'))
+      else v_row ->> 'name'
+    end, 200),
+    v_changes);
+  return null;
+exception when others then
+  -- A problem with the log must never stop an invoice or a payment.
+  raise warning 'activity log: %', sqlerrm;
+  return null;
+end $$;
+revoke all on function public.log_activity() from public, anon, authenticated;
+
+do $$
+declare t text;
+begin
+  foreach t in array array['invoices', 'payments', 'deposit_entries', 'allotments', 'credit_terms', 'consumptions',
+    'startups', 'users', 'seat_plans', 'properties', 'bookings'] loop
+    execute format('drop trigger if exists %I on public.%I', 'zz_log_activity', t);
+    execute format('create trigger zz_log_activity after insert or update or delete on public.%I for each row execute function public.log_activity()', t);
+  end loop;
+  drop trigger if exists zz_log_activity on public.organizations;
+  create trigger zz_log_activity after update on public.organizations for each row execute function public.log_activity();
+end $$;
+
+-- The demo rebuild deletes its organisation with triggers (and so cascades) switched
+-- off. ALWAYS makes this one run even then, so old demo activity goes with it.
+create or replace function public.clear_activity_log()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.activity_log where org_id = old.id;
+  return null;
+end $$;
+revoke all on function public.clear_activity_log() from public, anon, authenticated;
+drop trigger if exists zz_clear_activity_log on public.organizations;
+create trigger zz_clear_activity_log after delete on public.organizations for each row execute function public.clear_activity_log();
+alter table public.organizations enable always trigger zz_clear_activity_log;
+
+-- ===== supabase/migrations/20261231010000_faster_access_rules.sql =====
+-- =============================================================================
+-- MiyeeSpace · Faster access rules
+-- The Row Level Security rules ask "which organisation, startup and role is
+-- this person?". Written as plain function calls, Postgres asks again for every
+-- row it reads. Wrapped in (select ...), it asks once per query. The rules
+-- themselves stay exactly the same: who can see or change what does not change.
+-- Safe to run more than once.
+-- =============================================================================
+do $$
+declare
+  p record;
+  v_calls constant text := '(?<!SELECT )((public\.)?(is_admin|is_super_admin|current_org_id|current_app_role|current_startup_id)|auth\.uid)\(\)';
+  v_using text;
+  v_check text;
+begin
+  for p in select tablename, policyname, qual, with_check from pg_policies where schemaname = 'public' loop
+    v_using := regexp_replace(p.qual, v_calls, '(SELECT \1())', 'g');
+    v_check := regexp_replace(p.with_check, v_calls, '(SELECT \1())', 'g');
+    if v_using is distinct from p.qual or v_check is distinct from p.with_check then
+      execute format('alter policy %I on public.%I', p.policyname, p.tablename)
+        || coalesce(' using (' || v_using || ')', '')
+        || coalesce(' with check (' || v_check || ')', '');
+    end if;
+  end loop;
+end $$;
+
+-- Busy times (calendar, floor map): same change.
+create or replace view public.v_space_busy_slots as
+select b.id, b.space_id, lower(b.during) as starts_at, upper(b.during) as ends_at, b.status
+from public.bookings b
+where b.status in ('AUTO_APPROVED', 'PENDING_APPROVAL', 'APPROVED')
+  and b.org_id = (select public.current_org_id());
 
 -- ===== supabase/seed.sql =====
 -- =============================================================================

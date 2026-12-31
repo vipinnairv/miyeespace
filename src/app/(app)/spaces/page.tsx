@@ -26,28 +26,23 @@ export default async function SpacesPage({
 }) {
   const [sp, profile] = await Promise.all([searchParams, requireProfile()]);
   const supabase = await createClient();
-  const [{ data: spaces }, { data: properties }] = await Promise.all([
-    supabase.from("spaces").select("*").eq("is_bookable", true).eq("is_active", true).order("hourly_credit_cost").order("name"),
-    supabase.from("properties").select("id, name, credit_value").eq("is_active", true).order("created_at"),
-  ]);
-  const propertyById = new Map((properties ?? []).map((p) => [p.id, p]));
-  const property = sp.property && propertyById.has(sp.property) ? sp.property : "";
-
   // Optional availability check for a date and time window.
   const today = todayIST();
   const date = isValidDate(sp.date) && sp.date >= today && sp.date <= addDays(today, 90) ? sp.date : "";
   const start = timeOk(sp.start) ? sp.start! : "";
   const end = timeOk(sp.end) && sp.end! > start ? sp.end! : "";
   const checking = Boolean(date && start && end);
-  let busyIds = new Set<string>();
-  if (checking) {
-    const { data: busy } = await supabase
-      .from("v_space_busy_slots")
-      .select("space_id")
-      .lt("starts_at", istToISO(date, end))
-      .gt("ends_at", istToISO(date, start));
-    busyIds = new Set((busy ?? []).map((b) => b.space_id ?? ""));
-  }
+
+  const [{ data: spaces }, { data: properties }, { data: busy }] = await Promise.all([
+    supabase.from("spaces").select("*").eq("is_bookable", true).eq("is_active", true).order("hourly_credit_cost").order("name"),
+    supabase.from("properties").select("id, name, credit_value").eq("is_active", true).order("created_at"),
+    checking
+      ? supabase.from("v_space_busy_slots").select("space_id").lt("starts_at", istToISO(date, end)).gt("ends_at", istToISO(date, start))
+      : { data: [] },
+  ]);
+  const propertyById = new Map((properties ?? []).map((p) => [p.id, p]));
+  const property = sp.property && propertyById.has(sp.property) ? sp.property : "";
+  const busyIds = new Set((busy ?? []).map((b) => b.space_id ?? ""));
 
   // Admin-only ("private") rooms are hidden from startups.
   const startupSide = profile.role === "FOUNDER" || profile.role === "MEMBER";

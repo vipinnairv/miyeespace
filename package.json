@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --conditions=react-server --test \"tests/unit/*.test.ts\"",
+    "test:db": "bash tests/database.sh",
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
@@ -36,6 +38,7 @@
     "@types/react-dom": "^19.3.0",
     "supabase": "^3.7.0",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.18",
     "typescript": "^5.9.3",
     "wrangler": "^4.176.1"
   },

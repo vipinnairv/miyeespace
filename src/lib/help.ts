@@ -296,6 +296,15 @@ const ENTRIES: Entry[] = [
     },
   },
   {
+    path: /^\/admin\/activity$/,
+    topic: {
+      title: "Activity log",
+      about: "Who added, changed or removed something, and when. It covers invoices, payments, deposits, leases, allotments, charges, people, prices and settings.",
+      steps: [{ title: "Find a change", items: ["Pick the month.", "Choose a type, such as Payment, and click Show.", "Changed rows show the old value, then the new one."] }],
+      tips: ["Phone numbers, emails and tax numbers say only that they changed, not what they were.", "Draft invoices are not logged; the log starts when an invoice is issued."],
+    },
+  },
+  {
     path: /^\/admin\/import$/,
     topic: {
       title: "Import from Excel",

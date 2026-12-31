@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { bookingReviewedEmail } from "@/lib/email-content";
+import { notifyApprovers, notifyBooker } from "@/lib/notify";
 import { friendlyError } from "@/lib/errors";
 import { DAY_END_HOUR, DAY_START_HOUR, SLOT_MINUTES } from "@/lib/domain";
 import { istToISO } from "@/lib/utils";
@@ -72,6 +74,7 @@ export async function createBooking(_prev: BookingFormState, formData: FormData)
 
   revalidatePath("/", "layout"); // credit meter, bookings, availability
   if (data.status === "PENDING_APPROVAL") {
+    notifyApprovers(data.id);
     return { ok: true, message: "Request sent. The facility team will review it and confirm." };
   }
   const rupees = (n: number) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
@@ -104,6 +107,7 @@ export async function reviewBooking(bookingId: string, approve: boolean, note?: 
     p_note: note?.trim() || undefined,
   });
   if (error) return { ok: false, message: friendlyError(error) };
+  notifyBooker(bookingId, (b, site) => bookingReviewedEmail({ ...b, approved: approve, note: note?.trim() || null }, site));
   revalidatePath("/", "layout");
   return { ok: true, message: approve ? "Booking approved." : "Booking rejected and credits refunded." };
 }

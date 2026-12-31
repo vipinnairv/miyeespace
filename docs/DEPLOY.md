@@ -137,6 +137,38 @@ you already have as lease-approved, and is safe to run again. Then, as the organ
    (Contracted and Consumption), issue them and **Print all issued** to save the month as one PDF.
 5. Record what comes in on **Payments** (with TDS); each startup's **Account** tab shows its statement.
 
+## Upgrading a live site to the activity log and faster access rules
+
+Run `supabase/upgrade-activity.sql` once in the SQL Editor, before or after deploying the code. It keeps all data and is
+safe to run again. From then on **Activity log** (admins only) shows who added, changed or removed invoices, payments,
+deposits, allotments, charges, startups, people, prices and settings. Changes made earlier can't be shown. The same file
+makes the database's access checks quicker; who can see what stays the same.
+
+## Turning on notification emails (optional)
+
+MiyeeSpace can email: new access requests (to you), join requests and bookings to approve (to the organisation's
+admins), booking decisions (to whoever booked) and join approvals (to the founder). Nothing is sent until this is set up:
+
+1. Create an account at <https://resend.com> (free: 100 emails a day, 3,000 a month), choose **Domains → Add domain**, and
+   add the DNS records it shows to your domain. Wait for **Verified**.
+2. **API keys → Create**, with **Sending access** only.
+3. In Cloudflare: **Workers & Pages → miyeespace → Settings → Variables and secrets → Add**: `RESEND_API_KEY` as a
+   **Secret**, and `EMAIL_FROM` as text, e.g. `MiyeeSpace <notify@your-domain>`. Then **Deploy**.
+
+The public demo never sends email. Failed sends appear in the Worker's logs and never block a booking or request.
+
+## Backups
+
+- **In the app:** an admin can use **Settings → Download backup** for one Excel file with all of the organisation's records.
+  Uploaded files are not in it. Download one every month and keep it somewhere safe.
+- **Supabase:** the free plan has no automatic backups. The Pro plan keeps daily backups for 7 days.
+
+## Tests
+
+`npm test` checks the money, credit, date, Excel and email rules. `npm run test:db` builds a throwaway database (it needs a
+local Postgres) and checks that organisations can't see each other's data and that the activity log works. GitHub runs
+both, plus the type check and the build, on every pull request and every change to `main`.
+
 ## Turning on the AI seat finder (optional)
 
 **Find seats with AI** sends a floor's plan image to Claude (Anthropic) and suggests a box for each desk, cabin and

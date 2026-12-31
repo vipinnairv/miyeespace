@@ -20,6 +20,60 @@ export type Database = {
   };
   public: {
     Tables: {
+      activity_log: {
+        Row: {
+          action: string;
+          actor_id: string | null;
+          actor_name: string | null;
+          at: string;
+          changes: Json;
+          entity: string;
+          entity_id: string | null;
+          id: number;
+          label: string | null;
+          org_id: string;
+          startup_id: string | null;
+          startup_name: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          action: string;
+          actor_id?: string | null;
+          actor_name?: string | null;
+          at?: string;
+          changes?: Json;
+          entity: string;
+          entity_id?: string | null;
+          id?: never;
+          label?: string | null;
+          org_id: string;
+          startup_id?: string | null;
+          startup_name?: string | null;
+        };
+        Update: {
+          action?: string;
+          actor_id?: string | null;
+          actor_name?: string | null;
+          at?: string;
+          changes?: Json;
+          entity?: string;
+          entity_id?: string | null;
+          id?: never;
+          label?: string | null;
+          org_id?: string;
+          startup_id?: string | null;
+          startup_name?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "activity_log_org_id_fkey";
+            columns: ["org_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       allotment_seats: {
         Row: {
           allotment_id: string;

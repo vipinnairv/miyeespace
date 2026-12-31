@@ -26,26 +26,32 @@ function cellXml(value: Cell, ref: string, header: boolean): string {
   return `<c r="${ref}"${style} t="inlineStr"><is><t xml:space="preserve">${esc(String(value))}</t></is></c>`;
 }
 
-/**
- * A minimal one-sheet .xlsx workbook: bold, frozen header row, numbers as
- * numbers, text as text. Opens in Excel, Google Sheets and LibreOffice.
- */
-export function buildXlsx(sheetName: string, header: string[], rows: Cell[][]): Uint8Array {
+export type Sheet = { name: string; header: string[]; rows: Cell[][] };
+
+function sheetXml({ header, rows }: Sheet): string {
   const all = [header, ...rows];
-  const widths = header.map((_, c) =>
-    Math.min(60, Math.max(8, ...all.map((r) => String(r[c] ?? "").length + 2))),
-  );
+  const widths = header.map((_, c) => all.reduce((w, r) => Math.min(60, Math.max(w, String(r[c] ?? "").length + 2)), 8));
   const sheetRows = all
     .map((r, i) => `<row r="${i + 1}">${r.map((v, c) => cellXml(v, `${colName(c)}${i + 1}`, i === 0)).join("")}</row>`)
     .join("");
-  const sheet =
+  return (
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
     `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
     `<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` +
     `<cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols>` +
-    `<sheetData>${sheetRows}</sheetData></worksheet>`;
+    `<sheetData>${sheetRows}</sheetData></worksheet>`
+  );
+}
 
-  const name = esc(sheetName.replace(/[\\/?*[\]:]/g, " ").slice(0, 31) || "Sheet1");
+/**
+ * A minimal .xlsx workbook: bold, frozen header row, numbers as numbers, text
+ * as text. Opens in Excel, Google Sheets and LibreOffice.
+ */
+export const buildXlsx = (sheetName: string, header: string[], rows: Cell[][]): Uint8Array => buildWorkbook([{ name: sheetName, header, rows }]);
+
+/** The same, with one or more sheets. Sheet names must differ. */
+export function buildWorkbook(sheets: Sheet[]): Uint8Array {
+  const names = sheets.map((s) => esc(s.name.replace(/[\\/?*[\]:]/g, " ").slice(0, 31) || "Sheet1"));
   const files: Record<string, Uint8Array> = {
     "[Content_Types].xml": strToU8(
       `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
@@ -53,7 +59,7 @@ export function buildXlsx(sheetName: string, header: string[], rows: Cell[][]): 
         `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
         `<Default Extension="xml" ContentType="application/xml"/>` +
         `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>` +
-        `<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>` +
+        sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("") +
         `<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>` +
         `</Types>`,
     ),
@@ -66,13 +72,13 @@ export function buildXlsx(sheetName: string, header: string[], rows: Cell[][]): 
     "xl/workbook.xml": strToU8(
       `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
         `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
-        `<sheets><sheet name="${name}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+        `<sheets>${names.map((n, i) => `<sheet name="${n}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets></workbook>`,
     ),
     "xl/_rels/workbook.xml.rels": strToU8(
       `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
         `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
-        `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>` +
-        `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>` +
+        sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("") +
+        `<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>` +
         `</Relationships>`,
     ),
     "xl/styles.xml": strToU8(
@@ -86,7 +92,7 @@ export function buildXlsx(sheetName: string, header: string[], rows: Cell[][]): 
         `<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>` +
         `</styleSheet>`,
     ),
-    "xl/worksheets/sheet1.xml": strToU8(sheet),
+    ...Object.fromEntries(sheets.map((s, i) => [`xl/worksheets/sheet${i + 1}.xml`, strToU8(sheetXml(s))])),
   };
   return zipSync(files, { level: 6 });
 }
