@@ -145,6 +145,20 @@ export default function AboutPage() {
               Please note: {c.product} is not a company, trust or registered NGO, so contributions are not tax-deductible and
               no tax receipt can be issued.
             </p>
+            <div className="rounded-xl border border-dashed bg-card p-5 text-sm">
+              <p className="font-semibold text-foreground">Bank / UPI details</p>
+              <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5">
+                {["Account name", "Bank and branch", "Account number", "IFSC", "UPI ID"].map((label) => (
+                  <div key={label} className="contents">
+                    <dt className="text-muted-foreground">{label}</dt>
+                    <dd className="text-muted-foreground/60">Not added yet</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-4 rounded-md bg-amber-50 px-3 py-2 text-amber-800">
+                <strong>Note:</strong> still working out how to add payment details. Until then, thank you for your interest.
+              </p>
+            </div>
             <p>
               Sharing feedback, reporting a problem or telling another incubator about {c.product} helps just as much.
               {!isPlaceholder(c.email) && <> Write to <a href={`mailto:${c.email}`} className="font-semibold text-primary hover:underline">{c.email}</a>.</>}
