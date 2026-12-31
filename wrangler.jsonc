@@ -9,6 +9,9 @@
     "binding": "ASSETS"
   },
   "observability": { "enabled": true },
+  // Run the Worker close to the database (Supabase, Mumbai) when that is faster than running it near the visitor:
+  // each page makes several database calls, so fewer long round trips matters more than the first hop.
+  "placement": { "mode": "smart" },
   // Keep variables set in the Cloudflare dashboard when a build deploys.
   "keep_vars": true
   // No R2 cache or image binding: every page is rendered per user and nothing is cached.

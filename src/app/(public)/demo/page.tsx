@@ -47,7 +47,7 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
           </p>
         )}
         <h2 className="text-2xl font-bold tracking-tight">Choose how you want to see it</h2>
-        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {DEMO_ROLES.map((role) => {
             const a = DEMO_ACCOUNTS[role];
             const s = ROLE_STYLE[role];
@@ -65,7 +65,7 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
                     <li key={x} className="flex gap-2"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" />{x}</li>
                   ))}
                 </ul>
-                <DemoButton label={`Open as ${a.label.toLowerCase()}`} className="mt-auto w-full" />
+                <DemoButton label={`Open as ${a.label.toLowerCase()}`} className="mt-auto h-auto min-h-10 w-full whitespace-normal py-2 text-center leading-snug" />
               </form>
             );
           })}
