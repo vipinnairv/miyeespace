@@ -2,77 +2,74 @@ import type { Metadata } from "next";
 import { COMPANY } from "@/lib/company";
 import { LegalPage } from "@/components/public/legal-page";
 
-export const metadata: Metadata = { title: "Refund & cancellation policy" };
+export const metadata: Metadata = { title: "Contributions & cost-sharing" };
 
 export default function RefundsPage() {
   const c = COMPANY;
   return (
     <LegalPage
       eyebrow="Legal"
-      title="Refund & cancellation policy"
+      title="Contributions & cost-sharing"
       intro={
         <p>
-          This policy covers subscriptions to {c.product} paid to {c.legalName}. Meeting-room charges and seat rent that your
-          incubator bills you are set by your incubator; see section 5. If your organisation&apos;s agreement says something
-          different, the agreement applies.
+          {c.product} is free to use under a free licence, so there are no subscriptions to cancel or refund. This page explains
+          the only two kinds of money that can be involved: sharing the actual cost of database storage and sign-in, and
+          voluntary contributions. Meeting-room charges and seat rent are set and billed by your incubator; see section 4.
         </p>
       }
       sections={[
         {
-          id: "billing",
-          title: "How subscriptions are billed",
+          id: "free",
+          title: "No licence fee",
           body: (
             <p>
-              Subscriptions are billed in advance, monthly or yearly, as agreed. One-time setup fees (such as loading your
-              startups, rooms and seat plans, and training your team) are billed when setup starts.
+              There is no licence fee, subscription, setup fee or per-user charge for {c.product}. You can stop using it at any
+              time, with nothing to cancel.
             </p>
           ),
         },
         {
-          id: "cancel",
-          title: "Cancelling",
+          id: "cost",
+          title: "Cost-sharing for storage and sign-in",
           body: (
             <ul>
-              <li>An organisation can cancel by emailing us at <a href={`mailto:${c.email}`}>{c.email}</a> with <strong>30 days&apos; notice</strong>.</li>
-              <li>Access continues until the end of the period already paid for.</li>
-              <li>Before access ends, admins can download bookings, invoices and reports in Excel. We then delete the data within 30 days.</li>
-            </ul>
-          ),
-        },
-        {
-          id: "refunds",
-          title: "Refunds",
-          body: (
-            <ul>
-              <li><strong>Monthly plans:</strong> no refund for a month already started.</li>
-              <li><strong>Yearly plans:</strong> if you cancel, we refund the full months left after the 30-day notice period.</li>
-              <li><strong>Setup fees:</strong> not refundable once setup work has started.</li>
               <li>
-                <strong>If we fail you:</strong> if {c.product} is unavailable for a long period through our fault, or we end the
-                service without cause, we refund the unused part of any fees paid in advance.
+                {c.product} stores data with a database provider and uses a secure sign-in service. Small organisations usually
+                fit within those providers&apos; free allowance.
               </li>
-              <li><strong>Charged by mistake:</strong> duplicate or wrong charges are refunded in full.</li>
+              <li>
+                If an organisation&apos;s usage goes beyond the free allowance, the extra cost is shared <strong>at actual cost,
+                with no margin and no profit</strong>. The provider&apos;s bill is shown, and nothing is added to it.
+              </li>
+              <li>Cost-sharing is always agreed with the organisation in advance. Nothing is charged without that agreement.</li>
+              <li>
+                If an organisation stops using {c.product}, any amount paid in advance for a period not yet used is returned, after
+                the provider&apos;s own charges for that period.
+              </li>
             </ul>
           ),
         },
         {
-          id: "how",
-          title: "How refunds are paid",
+          id: "contributions",
+          title: "Voluntary contributions",
           body: (
-            <p>
-              Approved refunds are paid to the original bank account or payment method within <strong>7 to 10 working
-              days</strong>, with a credit note for GST purposes.
-            </p>
+            <ul>
+              <li>Anyone who likes {c.product} and wants to help the community can support it. Contributions are entirely voluntary and never needed to use the software.</li>
+              <li>
+                {c.product} is not a company, trust or registered NGO. Contributions are therefore <strong>not tax-deductible, and
+                no tax receipt can be issued</strong>.
+              </li>
+              <li>Contributions are not refundable, except one made by mistake (a wrong amount or a duplicate), which is returned in full if reported within 30 days.</li>
+            </ul>
           ),
         },
         {
-          id: "rooms",
-          title: "Meeting rooms and seats at your incubator",
+          id: "incubator",
+          title: "Charges from your incubator",
           body: (
             <p>
-              Cancelling a booking in {c.product} gives back the credits as your incubator&apos;s rules allow. Refunds of
-              meeting-room charges or seat rent are decided by your incubator, which issues those invoices. Please contact your
-              incubator about them.
+              Meeting-room charges, extra credits and seat rent on your invoices are decided and billed by your incubator, not by{" "}
+              {c.product}. Please contact your incubator about those charges and any refunds.
             </p>
           ),
         },
@@ -81,7 +78,7 @@ export default function RefundsPage() {
           title: "Contact",
           body: (
             <p>
-              For billing questions, write to <a href={`mailto:${c.email}`}>{c.email}</a>.
+              Questions about cost-sharing or contributions: <a href={`mailto:${c.email}`}>{c.email}</a>.
             </p>
           ),
         },

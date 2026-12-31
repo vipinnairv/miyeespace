@@ -37,8 +37,9 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
   // Signed-in users skip /login, unless they were sent there with an error
-  // (no profile, deactivated): bouncing them back would loop.
-  if (signedIn && (path === "/" || path === "/login" || isOrgLogin(path)) && !request.nextUrl.searchParams.has("error")) {
+  // (no profile, deactivated): bouncing them back would loop. The home page stays
+  // open to them, so its links (Features, for example) work after trying the demo.
+  if (signedIn && (path === "/login" || isOrgLogin(path)) && !request.nextUrl.searchParams.has("error")) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     url.search = "";

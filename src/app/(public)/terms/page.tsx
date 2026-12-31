@@ -13,9 +13,9 @@ export default function TermsPage() {
       title="Terms of Service"
       intro={
         <p>
-          These terms explain the rules for using {c.product}. By signing in or using the service, you agree to them. If your
-          organisation has signed a separate agreement or order form with {c.legalName}, that agreement comes first wherever
-          the two differ.
+          These terms explain the rules for using {c.product}. By signing in or using the service, you agree to them.
+          {c.product} is {c.nature}, maintained by {c.operator} as an individual. There is no company behind it, and it is
+          not run for profit.
         </p>
       }
       sections={[
@@ -24,9 +24,10 @@ export default function TermsPage() {
           title: "The service and who it is for",
           body: (
             <p>
-              {c.product} is an online service from <strong>{c.legalName}</strong> for incubators, co-working spaces and similar
-              organisations to manage buildings, seats, meeting rooms, free credits, invoices and reports. Organisations
-              subscribe; their admins then give access to their staff, startups and team members. Access is by invitation only.
+              {c.product} is free software for incubators, co-working spaces and similar organisations to manage buildings,
+              seats, meeting rooms, free credits, invoices and reports. It is maintained by <strong>{c.operator}</strong>, an
+              individual, in his own time. An organisation&apos;s admins give access to their staff, startups and team members.
+              Access is by invitation only.
             </p>
           ),
         },
@@ -72,12 +73,20 @@ export default function TermsPage() {
         },
         {
           id: "fees",
-          title: "Subscription fees",
+          title: "Free licence and costs",
           body: (
             <ul>
-              <li>Organisations pay the fees in their agreement or order form. Prices are in Indian rupees, and GST is added where it applies.</li>
-              <li>Invoices are due within the period stated on them. If a payment is more than 30 days late, we may suspend access after giving written notice.</li>
-              <li>Cancellations and refunds follow our <Link href="/refunds">Refund &amp; cancellation policy</Link>.</li>
+              <li>{c.product} is offered under a free licence. There is no licence fee, subscription or per-user charge.</li>
+              <li>
+                The only cost is for database storage and secure sign-in, which are provided by outside services. If an
+                organisation&apos;s usage goes beyond their free allowance, that cost is shared at actual cost, with no margin and
+                no profit, and only after it has been agreed with the organisation.
+              </li>
+              <li>
+                Anyone who likes {c.product} may support it voluntarily. {c.product} is not a company, trust or registered NGO, so
+                contributions are not tax-deductible and no tax receipt is issued. See the{" "}
+                <Link href="/refunds">Contributions &amp; cost-sharing policy</Link>.
+              </li>
             </ul>
           ),
         },
@@ -89,7 +98,7 @@ export default function TermsPage() {
               <li>Data an organisation puts into {c.product} belongs to that organisation. We use it only to provide the service, as our <Link href="/privacy">Privacy Policy</Link> explains.</li>
               <li>For that data the organisation is the Data Fiduciary and we are its Data Processor under the DPDP Act, 2023.</li>
               <li>Organisations can download their bookings, invoices and reports in Excel at any time.</li>
-              <li>When a subscription ends, we delete or return the organisation&apos;s data within 30 days, unless the law requires us to keep part of it.</li>
+              <li>When an organisation stops using {c.product}, we delete or return its data within 30 days, unless the law requires us to keep part of it.</li>
             </ul>
           ),
         },
@@ -98,9 +107,10 @@ export default function TermsPage() {
           title: "Availability and support",
           body: (
             <p>
-              We work to keep {c.product} available and fast, and we back up data regularly. Short breaks can happen for
-              maintenance or because of our hosting providers; we try to plan maintenance outside working hours. Any guaranteed
-              uptime or response time applies only if it is written in your organisation&apos;s agreement.
+              We work to keep {c.product} available and fast, and our database provider backs up data regularly. Short breaks can
+              happen for maintenance or because of our hosting providers; we try to plan maintenance outside working hours.
+              Because {c.product} is a free, spare-time project, there is no guaranteed uptime or response time. Support is given
+              on a best-effort basis.
             </p>
           ),
         },
@@ -109,9 +119,8 @@ export default function TermsPage() {
           title: "Our software",
           body: (
             <p>
-              {c.product}, its design and its code belong to {c.legalName}. Your subscription gives your organisation the right to
-              use it while the subscription lasts; it does not transfer ownership. If you send us ideas or feedback, we may use
-              them to improve the service.
+              {c.product}, its design and its code are made by {c.operator}. The free licence gives your organisation the right to
+              use it; it does not transfer ownership. If you send ideas or feedback, they may be used to improve the service.
             </p>
           ),
         },
@@ -130,11 +139,11 @@ export default function TermsPage() {
           title: "Limits of liability",
           body: (
             <ul>
-              <li>{c.product} is provided with reasonable skill and care, but we cannot promise it will always be error-free.</li>
+              <li>{c.product} is free software provided &quot;as is&quot;, with reasonable skill and care, but it may contain errors. Please check important figures, such as invoices, before you rely on them.</li>
               <li>We are not liable for indirect losses, such as lost profits, lost business or lost opportunity.</li>
               <li>
-                Our total liability for any claim is limited to the fees your organisation paid us in the 12 months before the
-                claim. Nothing in these terms limits liability that cannot be limited under Indian law.
+                Our total liability for any claim is limited to the cost-sharing amounts, if any, your organisation paid in the
+                12 months before the claim. Nothing in these terms limits liability that cannot be limited under Indian law.
               </li>
             </ul>
           ),
@@ -144,8 +153,9 @@ export default function TermsPage() {
           title: "Ending use of the service",
           body: (
             <p>
-              Organisations can end their subscription as set out in their agreement and our refund policy. We may end or suspend
-              access for serious or repeated breaches of these terms, or for non-payment, after notice where reasonable.
+              Organisations can stop using {c.product} at any time and ask for their data to be returned or deleted. We may end or
+              suspend access for serious or repeated breaches of these terms, after notice where reasonable. If {c.product} ever
+              has to close, organisations will be told in advance and given time to download their data.
             </p>
           ),
         },
@@ -174,7 +184,7 @@ export default function TermsPage() {
           title: "Contact",
           body: (
             <p>
-              {c.legalName}
+              {c.operator}, maintainer of {c.product}
               {!isPlaceholder(c.address) && `, ${c.address}`}. Email: <a href={`mailto:${c.email}`}>{c.email}</a>.
             </p>
           ),

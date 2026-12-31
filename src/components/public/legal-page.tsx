@@ -66,7 +66,7 @@ export function GrievanceContact() {
         </a>
       </p>
       <p className="mt-1 text-muted-foreground">
-        {COMPANY.legalName}
+        {COMPANY.product}, maintained by {COMPANY.operator}
         {!isPlaceholder(COMPANY.address) && `, ${COMPANY.address}`}
       </p>
     </div>

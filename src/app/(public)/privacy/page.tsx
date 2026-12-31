@@ -28,7 +28,7 @@ export default function PrivacyPage() {
           body: (
             <>
               <p>
-                {c.product} is a software service run by <strong>{c.legalName}</strong> (&quot;we&quot;, &quot;us&quot;).
+                {c.product} is {c.nature}, run by <strong>{c.operator}</strong> as an individual (&quot;we&quot;, &quot;us&quot;).
                 Incubators, co-working spaces and similar organisations (&quot;organisations&quot;) use it to manage their
                 buildings, seats, meeting rooms, startups and invoices.
               </p>
