@@ -8,7 +8,7 @@ export const LEGAL_LINKS = [
   { href: "/terms", label: "Terms of Service" },
   { href: "/data-protection", label: "Data protection (DPDP)" },
   { href: "/cookies", label: "Cookies" },
-  { href: "/refunds", label: "Contributions & cost-sharing" },
+  { href: "/refunds", label: "Cost-sharing" },
 ];
 
 /** A quiet row of links for the bottom of app and sign-in pages. */

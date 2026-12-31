@@ -58,8 +58,7 @@ export default function AboutPage() {
               automatically, invoices are drafted every month, and reports are ready whenever you need them.
             </p>
             <p>
-              It is a learning project, not a business. There is no company, no sales team and no profit motive: just
-              software built in spare time, shared freely, and improved from your feedback.
+              It is a learning project, shared freely and improved from your feedback.
             </p>
           </div>
         </div>
@@ -126,42 +125,6 @@ export default function AboutPage() {
               organisation&apos;s usage goes beyond the providers&apos; free allowance, that cost is passed on{" "}
               <strong className="text-foreground">at actual cost, with no margin and no profit</strong>. You see the
               provider&apos;s bill, and nothing is added to it.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section id="support" className="mx-auto max-w-6xl scroll-mt-20 px-4 pt-20 sm:px-6">
-        <div className="rounded-2xl bg-surface p-8 md:p-10">
-          <span className="mb-4 grid size-11 place-items-center rounded-lg bg-rose-100 text-rose-700"><HeartHandshake className="size-5" /></span>
-          <h2 className="text-2xl font-bold tracking-tight">Support the community</h2>
-          <div className="mt-3 flex max-w-3xl flex-col gap-3 leading-relaxed text-muted-foreground">
-            <p>
-              {c.product} is built to help the incubation community and the people who create tools for it. If you like the
-              software and want to help keep it going, you can support it. Contributions are entirely voluntary and never
-              needed to use {c.product}.
-            </p>
-            <p>
-              Please note: {c.product} is not a company, trust or registered NGO, so contributions are not tax-deductible and
-              no tax receipt can be issued.
-            </p>
-            <div className="rounded-xl border border-dashed bg-card p-5 text-sm">
-              <p className="font-semibold text-foreground">Bank / UPI details</p>
-              <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5">
-                {["Account name", "Bank and branch", "Account number", "IFSC", "UPI ID"].map((label) => (
-                  <div key={label} className="contents">
-                    <dt className="text-muted-foreground">{label}</dt>
-                    <dd className="text-muted-foreground/60">Not added yet</dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="mt-4 rounded-md bg-amber-50 px-3 py-2 text-amber-800">
-                <strong>Note:</strong> still working out how to add payment details. Until then, thank you for your interest.
-              </p>
-            </div>
-            <p>
-              Sharing feedback, reporting a problem or telling another incubator about {c.product} helps just as much.
-              {!isPlaceholder(c.email) && <> Write to <a href={`mailto:${c.email}`} className="font-semibold text-primary hover:underline">{c.email}</a>.</>}
             </p>
           </div>
         </div>

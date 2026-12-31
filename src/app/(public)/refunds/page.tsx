@@ -2,19 +2,18 @@ import type { Metadata } from "next";
 import { COMPANY } from "@/lib/company";
 import { LegalPage } from "@/components/public/legal-page";
 
-export const metadata: Metadata = { title: "Contributions & cost-sharing" };
+export const metadata: Metadata = { title: "Cost-sharing" };
 
 export default function RefundsPage() {
   const c = COMPANY;
   return (
     <LegalPage
       eyebrow="Legal"
-      title="Contributions & cost-sharing"
+      title="Cost-sharing"
       intro={
         <p>
           {c.product} is free to use under a free licence, so there are no subscriptions to cancel or refund. This page explains
-          the only two kinds of money that can be involved: sharing the actual cost of database storage and sign-in, and
-          voluntary contributions. Meeting-room charges and seat rent are set and billed by your incubator; see section 4.
+          the only cost that can be involved: sharing the actual cost of database storage and sign-in. Meeting-room charges and seat rent are set and billed by your incubator; see section 3.
         </p>
       }
       sections={[
@@ -50,20 +49,6 @@ export default function RefundsPage() {
           ),
         },
         {
-          id: "contributions",
-          title: "Voluntary contributions",
-          body: (
-            <ul>
-              <li>Anyone who likes {c.product} and wants to help the community can support it. Contributions are entirely voluntary and never needed to use the software.</li>
-              <li>
-                {c.product} is not a company, trust or registered NGO. Contributions are therefore <strong>not tax-deductible, and
-                no tax receipt can be issued</strong>.
-              </li>
-              <li>Contributions are not refundable, except one made by mistake (a wrong amount or a duplicate), which is returned in full if reported within 30 days.</li>
-            </ul>
-          ),
-        },
-        {
           id: "incubator",
           title: "Charges from your incubator",
           body: (
@@ -78,7 +63,7 @@ export default function RefundsPage() {
           title: "Contact",
           body: (
             <p>
-              Questions about cost-sharing or contributions: <a href={`mailto:${c.email}`}>{c.email}</a>.
+              Questions about cost-sharing: <a href={`mailto:${c.email}`}>{c.email}</a>.
             </p>
           ),
         },
