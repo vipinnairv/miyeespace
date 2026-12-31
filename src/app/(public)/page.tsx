@@ -58,7 +58,7 @@ export default function HomePage() {
                 <Link href="/request-access">Request access <ArrowRight /></Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="border-white/40 bg-white/10 text-white hover:bg-white/20">
-                <Link href="/login">Sign in</Link>
+                <Link href="/demo">Try the demo, no sign-up</Link>
               </Button>
             </div>
           </div>

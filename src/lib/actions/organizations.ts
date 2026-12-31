@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getProfile } from "@/lib/auth/session";
+import { DEMO_BLOCKED, inDemo } from "@/lib/demo/guard";
+import { DEMO } from "@/lib/demo/config";
 import { grantAccess } from "@/lib/accounts";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -23,7 +25,8 @@ const slugSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .regex(/^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/, "Link name: 2–40 lowercase letters, numbers or dashes (e.g. ciie).");
+  .regex(/^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/, "Link name: 2–40 lowercase letters, numbers or dashes (e.g. ciie).")
+  .refine((v) => v !== DEMO.slug, "That link name is reserved for the public demo.");
 
 const createSchema = z.object({
   name: z.string().trim().min(2, "Enter the organisation's name.").max(160),
@@ -176,6 +179,7 @@ export async function saveOrganizationSettings(_prev: SaveState, formData: FormD
   if (!caller?.is_active) return { ok: false, message: "Sign in again." };
   const isCommander = caller.role === "SUPER_ADMIN";
   if (!isCommander && caller.role !== "ADMIN") return { ok: false, message: "Admins only." };
+  if (inDemo(caller)) return { ok: false, message: "Organisation settings are read-only in the demo, so every visitor sees the same incubator." };
   const orgId = isCommander ? String(formData.get("orgId") ?? "") : caller.org_id;
   if (!orgId || !z.uuid().safeParse(orgId).success) return { ok: false, message: "Unknown organisation." };
 

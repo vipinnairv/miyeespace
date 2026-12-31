@@ -18,6 +18,9 @@ import { Button } from "@/components/ui/button";
 import { SiteFooterLinks } from "@/components/public/legal-links";
 import { HelpPanel } from "@/components/help/help-panel";
 import { COMPANY } from "@/lib/company";
+import { DemoBanner } from "@/components/demo/demo-banner";
+import { inDemo } from "@/lib/demo/guard";
+import { DEMO_ACCOUNTS, DEMO_ROLES } from "@/lib/demo/config";
 
 function initials(name: string) {
   return (
@@ -45,6 +48,7 @@ export default async function AppLayout({
     profile.role === "SUPER_ADMIN" ? getNewEnquiryCount() : 0,
   ]);
   const counts = { pending, joins, enquiries };
+  const demoRole = inDemo(profile) ? (DEMO_ROLES.find((r) => DEMO_ACCOUNTS[r].email === profile.email.toLowerCase()) ?? null) : undefined;
 
   const brand = org ? (
     <OrgBrand
@@ -93,6 +97,7 @@ export default async function AppLayout({
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-10 border-b bg-card/95 backdrop-blur">
           <div aria-hidden className="rainbow-bar h-1" />
+          {demoRole !== undefined && <DemoBanner current={demoRole} />}
           <div className="flex items-center gap-4 px-4 py-3 md:px-8">
             <div className="min-w-0 md:hidden">{brand}</div>
             <div className="hidden min-w-0 flex-1 items-center gap-2 md:flex">

@@ -4,6 +4,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import { getProfile } from "@/lib/auth/session";
+import { DEMO_BLOCKED, inDemo } from "@/lib/demo/guard";
 import { createClient } from "@/lib/supabase/server";
 import { detectedToFound, resizedSize } from "@/lib/vision";
 
@@ -32,6 +33,7 @@ export type AiResult = { ok: true; message: string; found: AiFound[] } | { ok: f
 export async function detectSeatsWithAI(floorId: string): Promise<AiResult> {
   const caller = await getProfile();
   if (!(caller?.role === "ADMIN" && caller.is_active && caller.org_id)) return { ok: false, message: "Admins only." };
+  if (inDemo(caller)) return { ok: false, message: "The AI seat finder is turned off in the demo." };
   if (!z.uuid().safeParse(floorId).success) return { ok: false, message: "Unknown floor." };
   if (!process.env.ANTHROPIC_API_KEY) return { ok: false, message: "The AI seat finder isn't set up on this site yet." };
 

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getProfile } from "@/lib/auth/session";
+import { DEMO_BLOCKED, inDemo } from "@/lib/demo/guard";
 import { grantAccess } from "@/lib/accounts";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -35,6 +36,7 @@ export async function addPerson(_prev: AddPersonState, formData: FormData): Prom
   if (!caller?.is_active || !["FOUNDER", "ADMIN", "SUPER_ADMIN"].includes(caller.role)) {
     return { ok: false, message: "You can't add people." };
   }
+  if (inDemo(caller)) return { ok: false, message: DEMO_BLOCKED };
 
   const parsed = personSchema.safeParse({
     fullName: formData.get("fullName"),
@@ -76,6 +78,7 @@ export async function setPersonActive(userId: string, active: boolean): Promise<
   if (!caller?.is_active || !["FOUNDER", "ADMIN"].includes(caller.role)) {
     return { ok: false, message: "You can't change access." };
   }
+  if (inDemo(caller)) return { ok: false, message: DEMO_BLOCKED };
   if (!z.uuid().safeParse(userId).success) return { ok: false, message: "Unknown person." };
   if (userId === caller.id) return { ok: false, message: "You can't turn off your own access." };
 
@@ -103,6 +106,7 @@ export async function setPersonPassword(userId: string, password: string): Promi
   if (!caller?.is_active || !["SUPER_ADMIN", "ADMIN", "FOUNDER"].includes(caller.role)) {
     return { ok: false, message: "You can't set passwords." };
   }
+  if (inDemo(caller)) return { ok: false, message: DEMO_BLOCKED };
   if (!z.uuid().safeParse(userId).success) return { ok: false, message: "Unknown person." };
   if (userId === caller.id) return { ok: false, message: "Change your own password under My account." };
   if (password.length < 8) return { ok: false, message: "Use at least 8 characters." };

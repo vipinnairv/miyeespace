@@ -19,6 +19,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
             <Link href="/#features" className="text-muted-foreground hover:text-foreground">Features</Link>
             <Link href="/about" className="text-muted-foreground hover:text-foreground">About</Link>
             <Link href="/data-protection" className="text-muted-foreground hover:text-foreground">Your data</Link>
+            <Link href="/demo" className="font-semibold text-primary hover:underline">Try the demo</Link>
           </nav>
           <div className="ml-auto flex items-center gap-2 md:ml-0">
             <Button asChild variant="ghost" size="sm">

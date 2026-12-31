@@ -15,6 +15,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { StatCard } from "@/components/credits/stat-card";
 import { OverageBadge, StatusBadge } from "@/components/bookings/status-badge";
 import { SetupCard } from "@/components/setup/setup-card";
+import { inDemo } from "@/lib/demo/guard";
 import { getAdminSetup, getStartupSetup } from "@/lib/setup";
 import { ADMIN_STEPS, FOUNDER_STEPS, MEMBER_STEPS } from "@/lib/setup-steps";
 
@@ -154,13 +155,13 @@ async function StartupDashboard({ profile }: { profile: Profile }) {
           </Button>
         }
       />
-      <SetupCard
+      {!inDemo(profile) && <SetupCard
         steps={founder ? FOUNDER_STEPS : MEMBER_STEPS}
         auto={setup}
         scope={`startup:${profile.startup_id}`}
         userId={profile.id}
         title={`Welcome to ${profile.organization?.name ?? "MiyeeSpace"}`}
-      />
+      />}
 
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard
@@ -262,7 +263,7 @@ async function AdminDashboard({ profile }: { profile: Profile }) {
   return (
     <>
       <PageHeader title={`${greeting()}, ${profile.full_name.split(" ")[0]}`} description={`Facility overview · ${formatDate(`${today}T12:00:00+05:30`)}`} />
-      <SetupCard steps={ADMIN_STEPS} auto={setup} scope={`admin:${profile.org_id}`} userId={profile.id} title="Set up your incubator" wizardHref="/admin/setup" />
+      {!inDemo(profile) && <SetupCard steps={ADMIN_STEPS} auto={setup} scope={`admin:${profile.org_id}`} userId={profile.id} title="Set up your incubator" wizardHref="/admin/setup" />}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Link href="/admin/approvals" className="rounded-lg">

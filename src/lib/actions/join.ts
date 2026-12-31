@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getProfile } from "@/lib/auth/session";
+import { DEMO_BLOCKED, inDemo } from "@/lib/demo/guard";
 import { grantAccess } from "@/lib/accounts";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -98,6 +99,7 @@ export async function reviewJoinRequest(_prev: JoinState, formData: FormData): P
     return { ok: true, message: `Declined ${data[0]!.startup_name}.` };
   }
 
+  if (inDemo(caller)) return { ok: false, message: DEMO_BLOCKED };
   const parsed = approveSchema.safeParse({
     id,
     tier: formData.get("tier"),

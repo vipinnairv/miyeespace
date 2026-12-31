@@ -2111,6 +2111,7 @@ export type Database = {
       current_app_role: { Args: Record<PropertyKey, never>; Returns: Database["public"]["Enums"]["user_role"] };
       current_org_id: { Args: Record<PropertyKey, never>; Returns: string };
       current_startup_id: { Args: Record<PropertyKey, never>; Returns: string };
+      demo_reset: { Args: { p_max_age: unknown; p_payload: Json; p_slug: string }; Returns: boolean };
       ensure_monthly_allocation: { Args: { p_month: string; p_startup_id: string }; Returns: undefined };
       floor_occupancy: {
         Args: { p_date: string; p_floor_id: string };

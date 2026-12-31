@@ -1,6 +1,8 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { friendlyError } from "@/lib/errors";
+import { DEMO } from "@/lib/demo/config";
+import { DEMO_BLOCKED } from "@/lib/demo/guard";
 import type { Enums } from "@/types/database.types";
 
 export type GrantInput = {
@@ -24,6 +26,10 @@ export type GrantResult = { ok: true; userId: string } | { ok: false; message: s
 export async function grantAccess(p: GrantInput): Promise<GrantResult> {
   const admin = createAdminClient();
   const email = p.email.trim().toLowerCase();
+  if (p.orgId) {
+    const { data: org } = await admin.from("organizations").select("slug").eq("id", p.orgId).maybeSingle();
+    if (org?.slug === DEMO.slug) return { ok: false, message: DEMO_BLOCKED };
+  }
 
   const { data: existing } = await admin.from("users").select("id").eq("email", email).maybeSingle();
   if (existing) return { ok: false, message: `${email} already has access.` };
