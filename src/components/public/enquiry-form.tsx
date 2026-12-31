@@ -42,7 +42,7 @@ export function EnquiryForm() {
         <legend className="mb-3 text-sm font-bold uppercase tracking-wide text-muted-foreground">Organisation</legend>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="orgName" label="Organisation name *">
-            <Input id="orgName" name="orgName" required minLength={2} placeholder="e.g. CIIE Initiatives" />
+            <Input id="orgName" name="orgName" required minLength={2} placeholder="e.g. Sunrise Startup Hub" />
           </Field>
           <Field id="orgType" label="Type *">
             <Select id="orgType" name="orgType" defaultValue="INCUBATOR">

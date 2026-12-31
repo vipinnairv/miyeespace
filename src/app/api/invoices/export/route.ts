@@ -5,7 +5,7 @@ import { INVOICE_STATUS_LABEL, INVOICE_TYPE_LABEL, readLines, serviceMonthLabel,
 import { ddmmyyyy } from "@/lib/utils";
 import { buildXlsx, xlsxResponse } from "@/lib/xlsx";
 
-/** A month's invoices in the column layout of the Amspaces invoice export. */
+/** A month's invoices in the column layout of a common workspace-software invoice export. */
 export async function GET(request: NextRequest) {
   const profile = await getProfile();
   if (profile?.role !== "ADMIN" || !profile.is_active) {

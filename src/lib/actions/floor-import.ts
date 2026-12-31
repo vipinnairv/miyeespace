@@ -57,7 +57,7 @@ async function readTable(file: File): Promise<string[][] | string> {
 
 /**
  * Import buildings, floors, units and seats from Excel. Accepts the "Units" and
- * "Sub-Units" listings exported from other workspace software (Amspaces-style
+ * "Sub-Units" listings exported from other workspace software (the common
  * columns), or our own template. Safe to run again: matches by name and updates.
  */
 export async function importFloors(_prev: FloorImportState, formData: FormData): Promise<FloorImportState> {

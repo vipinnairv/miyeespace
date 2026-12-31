@@ -57,7 +57,7 @@ export function discountLines(lines: InvoiceLine[], terms: Term[], head: "RENT" 
 }
 export const INVOICE_STATUS_LABEL: Record<string, string> = { DRAFT: "Draft", ISSUED: "Issued", CANCELLED: "Cancelled" };
 
-/** "2026-12-01" → "Dec - 2026", as in the Amspaces export. */
+/** "2026-12-01" → "Dec - 2026", as in common workspace-software exports. */
 export const serviceMonthLabel = (month: string) =>
   `${new Intl.DateTimeFormat("en-IN", { month: "short", timeZone: "UTC" }).format(new Date(`${month}T00:00:00Z`))} - ${month.slice(0, 4)}`;
 

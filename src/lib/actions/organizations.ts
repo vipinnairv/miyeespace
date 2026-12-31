@@ -25,7 +25,7 @@ const slugSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .regex(/^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/, "Link name: 2–40 lowercase letters, numbers or dashes (e.g. ciie).")
+  .regex(/^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/, "Link name: 2–40 lowercase letters, numbers or dashes (e.g. sunrise-hub).")
   .refine((v) => v !== DEMO.slug, "That link name is reserved for the public demo.");
 
 const createSchema = z.object({
