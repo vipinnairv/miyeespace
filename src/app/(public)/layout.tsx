@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { Mail, MapPin } from "lucide-react";
 import { COMPANY, isPlaceholder } from "@/lib/company";
 import { Brand } from "@/components/layout/brand";
@@ -6,7 +7,10 @@ import { LEGAL_LINKS } from "@/components/public/legal-links";
 import { Button } from "@/components/ui/button";
 
 /** Shell for the public website: home, About and the legal pages. */
-export default function PublicLayout({ children }: { children: React.ReactNode }) {
+export default async function PublicLayout({ children }: { children: React.ReactNode }) {
+  // Someone with a sign-in cookie (after trying the demo, say) gets a way back to the app.
+  // Only the cookie's presence is checked: no database call on public pages.
+  const signedIn = (await cookies()).getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"));
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       <div aria-hidden className="rainbow-bar h-1" />
@@ -22,12 +26,20 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
             <Link href="/demo" className="font-semibold text-primary hover:underline">Try the demo</Link>
           </nav>
           <div className="ml-auto flex items-center gap-2 md:ml-0">
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/login">Sign in</Link>
-            </Button>
-            <Button asChild size="sm">
-              <Link href="/request-access">Request access</Link>
-            </Button>
+            {signedIn ? (
+              <Button asChild size="sm">
+                <Link href="/dashboard">Open dashboard</Link>
+              </Button>
+            ) : (
+              <>
+                <Button asChild variant="ghost" size="sm">
+                  <Link href="/login">Sign in</Link>
+                </Button>
+                <Button asChild size="sm">
+                  <Link href="/request-access">Request access</Link>
+                </Button>
+              </>
+            )}
           </div>
         </div>
       </header>
