@@ -26,7 +26,9 @@ export const COMPANY = {
   maker: {
     name: "Vipin Nair",
     role: "Maker of MiyeeSpace",
-    bio: "Vipin works in finance and builds MiyeeSpace in his spare time while learning software development, improving it from the feedback of the people who use it.",
+    /** Shown in brackets after the name; leave empty to hide. */
+    affiliation: "CIIE / IIMA Ventures",
+    bio: "Tech enthusiast and project manager bridging AI with FinTech. Experienced in managing cloud infrastructure, digital projects and enterprise ventures, with more than fifteen years in finance, accounting, tax and compliance.",
     linkedin: "https://www.linkedin.com/in/vipin-nair-22a789207/",
   },
   /** Date the legal pages were last changed. */
