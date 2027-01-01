@@ -1,4 +1,4 @@
-# Miyee Tech Labs App Theme
+# MiyeeSpace App Theme
 
 The design system behind **MiyeeSpace**: light, colourful and professional. Copy this file into any new project to give it the same look.
 
@@ -486,8 +486,8 @@ const HUE = {
 5. Change only `--primary` (and optionally `--accent`) for a different product colour. The sidebar, gradients, focus rings and soft tints all follow.
 
 ### Prompt to give Claude for a new app
-> Build this app using the Miyee Tech Labs theme in `THEME.md`: light pages on `#f3f6fc`, Cyberblue `#0057d9` primary, Amber `#f59e0b` accent, Verdana at 14px, a dark brand-tinted navy sidebar with coloured nav icons and an amber active marker, a 4px rainbow bar on top of every page and a rainbow pill above page titles, coloured stat cards (blue, amber, green, violet), brand-gradient hero and sign-in panels, and a navy footer. Use the CSS and components from the file exactly.
+> Build this app using the MiyeeSpace theme in `THEME.md`: light pages on `#f3f6fc`, Cyberblue `#0057d9` primary, Amber `#f59e0b` accent, Verdana at 14px, a dark brand-tinted navy sidebar with coloured nav icons and an amber active marker, a 4px rainbow bar on top of every page and a rainbow pill above page titles, coloured stat cards (blue, amber, green, violet), brand-gradient hero and sign-in panels, and a navy footer. Use the CSS and components from the file exactly.
 
 ---
 
-*© 2026 Miyee Tech Labs. Theme version 1.0, from MiyeeSpace.*
+*Theme version 1.0.*

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getProfile } from "@/lib/auth/session";
-import { DEMO_BLOCKED, inDemo } from "@/lib/demo/guard";
+import { inDemo } from "@/lib/demo/guard";
 import { DEMO } from "@/lib/demo/config";
 import { grantAccess } from "@/lib/accounts";
 import { createAdminClient } from "@/lib/supabase/admin";
