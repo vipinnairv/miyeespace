@@ -4,7 +4,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import { getProfile } from "@/lib/auth/session";
-import { DEMO_BLOCKED, inDemo } from "@/lib/demo/guard";
+import { inDemo } from "@/lib/demo/guard";
 import { createClient } from "@/lib/supabase/server";
 import { detectedToFound, resizedSize } from "@/lib/vision";
 

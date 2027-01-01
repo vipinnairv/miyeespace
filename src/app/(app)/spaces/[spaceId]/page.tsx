@@ -6,7 +6,7 @@ import { requireProfile } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { getCreditSnapshot } from "@/lib/queries";
 import { CATEGORY_LABEL } from "@/lib/domain";
-import { addDays, creditsLabel, formatCredits, formatTime, isValidDate, istToISO, monthStartIST, nowMinutesIST, todayIST } from "@/lib/utils";
+import { addDays, creditsLabel, formatTime, isValidDate, istToISO, monthStartIST, nowMinutesIST, todayIST } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DateNav } from "@/components/spaces/date-nav";

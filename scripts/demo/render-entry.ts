@@ -1,6 +1,6 @@
 import { extentOf, parseDxf, renderDrawing, SEAT_LABEL, seatBoxes, seatKey } from "../../src/lib/dxf";
 const HIDE = /defpoint|dim|anno|hatch|grid|title|border|viewport|xref|ref$|notes?$/i;
-(window as any).renderPlan = (text: string, maxSide: number) => {
+(window as unknown as { renderPlan: unknown }).renderPlan = (text: string, maxSide: number) => {
   const d = parseDxf(text);
   const hidden = new Set(d.layers.filter((l) => l.off || HIDE.test(l.name)).map((l) => l.name));
   const visible = (l: string) => !hidden.has(l);

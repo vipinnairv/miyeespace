@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import { addDays, addMonths, formatDate, formatTime } from "@/lib/utils";
+import { addDays, addMonths } from "@/lib/utils";
 import { round2 } from "@/lib/billing";
 import type { Tables, TablesInsert } from "@/types/database.types";
 
